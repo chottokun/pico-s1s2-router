@@ -142,9 +142,10 @@ def test_s1s2_cartridge_roundtrip(tmp_path: Path):
     )
     sp_path = tmp_path / "sp.model"
     sp = spm.SentencePieceProcessor(model_file=str(sp_path))
+    real_vocab_size = sp.get_piece_size()
 
     cfg = PicoIntentConfig(
-        vocab_size=20,
+        vocab_size=real_vocab_size,
         projections=4,
         hidden_size=16,
         intermediate_size=32,
@@ -169,6 +170,8 @@ def test_s1s2_cartridge_roundtrip(tmp_path: Path):
     assert sizes["total_kb"] > 0
     loaded, meta = load_s1s2_cartridge(c_full)
     assert meta["schema"] == "pico-s1s2-router/v1"
+    assert meta["model_config"]["vocab_size"] == real_vocab_size
+    assert loaded.embedder.model.config.vocab_size == real_vocab_size
     assert len(loaded.guards) == 2
     assert np.allclose(loaded.C_mean, router.C_mean, atol=1e-5)
 
@@ -301,9 +304,10 @@ def test_onnx_fp32_export_and_parity(tmp_path: Path):
     )
     sp_path = tmp_path / "sp.model"
     sp = spm.SentencePieceProcessor(model_file=str(sp_path))
+    real_vocab_size = sp.get_piece_size()
 
     cfg = PicoIntentConfig(
-        vocab_size=20,
+        vocab_size=real_vocab_size,
         projections=4,
         hidden_size=16,
         intermediate_size=32,

@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "repository": "pico-s1s2-router",
+  "model_family": "PicoIntent-JA-90",
+  "architecture": {
+    "params": 90912,
+    "vocab_size": 3072,
+    "embedding_size": 1024,
+    "hidden_size": 32,
+    "intermediate_size": 64,
+    "num_hidden_layers": 2,
+    "num_attention_heads": 1,
+    "projections": 10
+  },
+  "license": "CC-BY-SA-4.0",
+  "cross_repo_notes": {
+    "safetensors_and_tokenizer": "pico_intent_ja_90.safetensors and pico_intent_ja_sp.model are byte-identical to atto-router-pilot/models/.",
+    "general_onnx_difference": "pico_intent_ja_90_general_fp32.onnx in pico-s1s2-router (662,414 bytes, sha256 9b6d6572...) is a separate ONNX export binary from atto-router-pilot's pico_intent_ja_90_general_fp32.onnx (692,689 bytes, sha256 d6baad27...), though both represent the same general-distilled model."
+  },
+  "artifacts": [
+    {
+      "filename": "pico_intent_ja_sp.model",
+      "variant": "tokenizer_unigram",
+      "role": "shared_tokenizer",
+      "size_bytes": 283239,
+      "sha256": "c8e58568bb750cd18c87bd89140bdc3f3a5cdc48d6ead4af81343e881abeb0ba",
+      "training_script": "training/train_tokenizer.py",
+      "script_defaults": {
+        "wiki_url": "wikimedia/wikipedia 20231101.ja shard 0",
+        "max_articles": 40000,
+        "num_train_lines": 400000,
+        "num_heldout_lines": 1000,
+        "vocab_size": 3072,
+        "character_coverage": 0.98,
+        "seed": 42
+      },
+      "provenance_certainty": {
+        "documented_in_repo": "training/README.md lists max_articles=40,000, vocab_size=3,072, character_coverage=0.98.",
+        "unconfirmed_actual_run_params": "Exact CLI arguments used to produce the bundled binary (e.g., whether max_articles was 40,000 as in script default or 60,000, and exact execution timestamp/environment) are not recorded in the repository; script_defaults reflect training/train_tokenizer.py defaults."
+      }
+    },
+    {
+      "filename": "pico_intent_ja_90.safetensors",
+      "variant": "general_distilled_pytorch",
+      "role": "primary_base_weights",
+      "size_bytes": 366216,
+      "sha256": "8cd271fa6e69248648659c04da8b3ffacd9f149c91ac4c8d20bf61ff850e7473",
+      "training_pipeline": [
+        {
+          "stage": "Stage 2: Masked Language Modeling Pretraining",
+          "training_script": "training/pretrain_mlm.py",
+          "script_defaults": {
+            "wiki_url": "wikimedia/wikipedia 20231101.ja shard 0",
+            "num_sentences": 60000,
+            "max_len": 256,
+            "steps": 2000,
+            "batch_size": 64,
+            "lr": 0.002,
+            "weight_decay": 0.01,
+            "seed": 42
+          },
+          "output_intermediate": "pico_intent_ja_90_mlm_base.safetensors"
+        },
+        {
+          "stage": "Stage 3: General Embedding Distillation",
+          "training_script": "training/distill_general.py",
+          "teacher_model": "cl-nagoya/ruri-v3-310m",
+          "dataset": "shunk031/jsnli",
+          "script_defaults": {
+            "n_train": 20000,
+            "n_eval": 500,
+            "batch_size": 32,
+            "lr": 0.001,
+            "weight_decay": 0.01,
+            "distill_weight": 1.0,
+            "mnrl_scale": 20.0,
+            "max_len": 128,
+            "seed": 42
+          }
+        }
+      ],
+      "provenance_certainty": {
+        "documented_in_repo": "models/README.txt and training/README.md document JA Wikipedia (60k sentences) MLM pretraining and JSNLI + cl-nagoya/ruri-v3-310m general distillation.",
+        "unconfirmed_actual_run_params": "Exact CLI overrides, GPU/hardware environment, and original training run logs are not bundled in the repository; script_defaults reflect training/pretrain_mlm.py and training/distill_general.py defaults."
+      }
+    },
+    {
+      "filename": "pico_intent_ja_90_general_fp32.onnx",
+      "variant": "general_distilled_onnx_fp32",
+      "role": "primary_onnx",
+      "size_bytes": 662414,
+      "sha256": "9b6d6572ecfd0ddd31f7a5625bee86c40ea8388aeec58ea3bd3197a58eb6a18e",
+      "source_weights": "pico_intent_ja_90.safetensors",
+      "export_path": "src/pico_s1s2_router/onnx_embedder.py:export_pico_intent_onnx_fp32",
+      "script_defaults": {
+        "opset_version": 18,
+        "precision": "fp32",
+        "batch_mode": "unpadded_dynamic"
+      },
+      "provenance_certainty": {
+        "documented_in_repo": "training/README.md notes export via export_pico_intent_onnx_fp32 in src/pico_s1s2_router/onnx_embedder.py.",
+        "unconfirmed_actual_run_params": "Exact PyTorch/ONNX exporter version and opset used when the bundled binary was originally exported are not recorded; differs in binary size/hash from atto-router-pilot's general ONNX export."
+      }
+    }
+  ]
+}

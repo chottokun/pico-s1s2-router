@@ -203,6 +203,27 @@ PYTHONPATH=src python3 experiments/reproduce_s1s2_dreaming.py --model-dir ./mode
   - `OpenAICompatRouterProxy` / `create_fastapi_proxy_app` により、`/v1/chat/completions`・`/v1/models`・`/health` を公開します（SSE ストリーミング・`max_s1_turns` 上限エスカレーション対応）。
   - `SYSTEM_1` をローカル `llama-server`（例：`http://127.0.0.1:8081/v1`）、`SYSTEM_2` を強モデル API へ透過転送し、非ストリーミング時は S1 側の `[ESCALATE]` 応答を検知して S2 へ自動フォールバックします。
 
+### スタンドアロン OpenAI 互換プロキシの起動例
+
+```bash
+# 1. プロキシ用追加依存をインストール
+pip install -e ".[onnx,proxy]"
+
+# 2. プロキシを起動（環境変数で S1 / S2 上流エンドポイントを指定）
+PICO_CARTRIDGE_DIR=./out_s1s2_cartridge \
+PICO_S1_BASE_URL=http://127.0.0.1:8081/v1 \
+PICO_S1_MODEL=local-llama-cpp \
+PICO_S2_BASE_URL=https://api.openai.com/v1 \
+PICO_S2_MODEL=gpt-4o \
+PICO_S2_API_KEY="${OPENAI_API_KEY}" \
+uvicorn pico_s1s2_router.integrations.openai_proxy:create_app_from_env --factory --host 127.0.0.1 --port 8000
+
+# 3. リクエスト例（virtual_model="auto-s1s2" が S1/S2 ルーティング対象）
+curl -s http://127.0.0.1:8000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"model":"auto-s1s2","messages":[{"role":"user","content":"このメモを3行で要約して"}]}'
+```
+
 ---
 
 ## ベースモデル（`PicoIntent-JA-90`）のゼロからの事前学習・蒸留

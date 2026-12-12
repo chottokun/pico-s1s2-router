@@ -3,12 +3,13 @@
 Usage in LiteLLM config.yaml:
     litellm_settings:
       callbacks:
-        - pico_litellm_entry.proxy_handler_instance
+        - pico_s1s2_router.integrations.litellm_hook.PicoS1S2LiteLLMHook
 """
 
 from __future__ import annotations
 
 import json
+import os
 import time
 from pathlib import Path
 from typing import Any, Dict, Optional, Sequence
@@ -81,10 +82,17 @@ class PicoS1S2LiteLLMHook(_BaseLogger):
 
         if router is not None:
             self.router = router
-        elif self.cartridge_dir is not None:
-            self.router = self._load_from_cartridge(self.cartridge_dir)
         else:
-            raise ValueError("Either router or cartridge_dir must be provided.")
+            if self.cartridge_dir is None:
+                env_dir = os.environ.get("PICO_CARTRIDGE_DIR")
+                if env_dir:
+                    self.cartridge_dir = Path(env_dir)
+                elif Path("./out_s1s2_cartridge/cartridge.json").exists():
+                    self.cartridge_dir = Path("./out_s1s2_cartridge")
+            if self.cartridge_dir is not None:
+                self.router = self._load_from_cartridge(self.cartridge_dir)
+            else:
+                raise ValueError("Either router or cartridge_dir must be provided (or set PICO_CARTRIDGE_DIR).")
 
     def _default_proxy_guards(self) -> list[GuardRule]:
         return [

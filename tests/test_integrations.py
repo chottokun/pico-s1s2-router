@@ -168,3 +168,127 @@ def test_openai_proxy_max_s1_turns_escalation():
     assert ep.base_url == "https://api.example.com/v1"
     assert fwd["model"] == "frontier-s2"
     assert dec.target == "SYSTEM_2" and dec.reason == "max_s1_turns_exceeded"
+
+
+def test_openai_proxy_respects_virtual_model():
+    router = _make_router()
+    s1 = UpstreamEndpoint(base_url="http://127.0.0.1:8081/v1", model="local-llama-cpp")
+    s2 = UpstreamEndpoint(base_url="https://api.example.com/v1", model="frontier-s2")
+    proxy = OpenAICompatRouterProxy(router=router, s1_upstream=s1, s2_upstream=s2, virtual_model="auto-s1s2")
+
+    # Explicit non-virtual model passes through without router invocation
+    ep_exp, fwd_exp, dec_exp = proxy.resolve_request(
+        {"model": "gpt-4o", "messages": [{"role": "user", "content": "このメモを3行で要約して"}]}
+    )
+    assert ep_exp.base_url == "https://api.example.com/v1"
+    assert fwd_exp["model"] == "gpt-4o"
+    assert dec_exp.target == "SYSTEM_2" and dec_exp.reason == "explicit_model"
+
+    # Explicit S1 upstream model routes to S1 directly
+    ep_s1, fwd_s1, dec_s1 = proxy.resolve_request(
+        {"model": "local-llama-cpp", "messages": [{"role": "user", "content": "```python\nprint(1)\n```"}]}
+    )
+    assert ep_s1.base_url == "http://127.0.0.1:8081/v1"
+    assert fwd_s1["model"] == "local-llama-cpp"
+    assert dec_s1.target == "SYSTEM_1" and dec_s1.reason == "explicit_model"
+
+
+def test_openai_proxy_fastapi_http_routes_and_escalate(monkeypatch):
+    import pytest
+
+    fastapi = pytest.importorskip("fastapi")
+    httpx = pytest.importorskip("httpx")
+    from fastapi.testclient import TestClient
+
+    from pico_s1s2_router.integrations import create_fastapi_proxy_app
+    from pico_s1s2_router.integrations import openai_proxy as proxy_mod
+
+    router = _make_router()
+    s1 = UpstreamEndpoint(base_url="http://s1.local/v1", model="local-llama-cpp")
+    s2 = UpstreamEndpoint(base_url="http://s2.remote/v1", model="frontier-s2")
+    proxy = OpenAICompatRouterProxy(router=router, s1_upstream=s1, s2_upstream=s2)
+    app = create_fastapi_proxy_app(proxy)
+
+    calls: list[tuple[str, dict]] = []
+
+    def mock_handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        calls.append((str(request.url), body))
+        user_text = body["messages"][-1]["content"]
+        if str(request.url).startswith("http://s1.local/v1"):
+            if "ESCALATE_ME" in user_text:
+                return httpx.Response(
+                    200,
+                    json={"choices": [{"message": {"role": "assistant", "content": "[ESCALATE] need S2"}}]},
+                )
+            return httpx.Response(
+                200,
+                json={"choices": [{"message": {"role": "assistant", "content": "s1-ok"}}]},
+            )
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"role": "assistant", "content": "s2-ok"}}]},
+        )
+
+    transport = httpx.MockTransport(mock_handler)
+    real_async_client = httpx.AsyncClient
+
+    class _MockAsyncClient(real_async_client):
+        def __init__(self, *args, **kwargs):
+            kwargs["transport"] = transport
+            super().__init__(*args, **kwargs)
+
+    monkeypatch.setattr(proxy_mod.httpx, "AsyncClient", _MockAsyncClient)
+    assert fastapi is not None
+
+    with TestClient(app) as client:
+        # Health and models
+        assert client.get("/health").status_code == 200
+        models = client.get("/v1/models").json()
+        assert models["data"][0]["id"] == "auto-s1s2"
+
+        # 1. S1 route (must NOT be HTTP 422)
+        r_s1 = client.post(
+            "/v1/chat/completions",
+            json={"model": "auto-s1s2", "messages": [{"role": "user", "content": "このメモを3行で要約して"}]},
+        )
+        assert r_s1.status_code == 200
+        assert r_s1.headers["X-Pico-Route-Target"] == "SYSTEM_1"
+        assert r_s1.json()["choices"][0]["message"]["content"] == "s1-ok"
+        assert calls[-1][0] == "http://s1.local/v1/chat/completions"
+        assert calls[-1][1]["model"] == "local-llama-cpp"
+
+        # 2. S2 route (code guard)
+        r_s2 = client.post(
+            "/v1/chat/completions",
+            json={"model": "auto-s1s2", "messages": [{"role": "user", "content": "```python\nprint(1)\n```"}]},
+        )
+        assert r_s2.status_code == 200
+        assert r_s2.headers["X-Pico-Route-Target"] == "SYSTEM_2"
+        assert r_s2.json()["choices"][0]["message"]["content"] == "s2-ok"
+        assert calls[-1][0] == "http://s2.remote/v1/chat/completions"
+        assert calls[-1][1]["model"] == "frontier-s2"
+
+        # 3. [ESCALATE] 2-stage fallback: S1 -> [ESCALATE] -> S2
+        calls.clear()
+        r_esc = client.post(
+            "/v1/chat/completions",
+            json={"model": "auto-s1s2", "messages": [{"role": "user", "content": "このメモを3行で要約して ESCALATE_ME"}]},
+        )
+        assert r_esc.status_code == 200
+        assert r_esc.headers["X-Pico-Route-Target"] == "SYSTEM_2"
+        assert r_esc.headers["X-Pico-Route-Reason"] == "s1_self_escalate_fallback"
+        assert r_esc.json()["choices"][0]["message"]["content"] == "s2-ok"
+        assert [c[0] for c in calls] == [
+            "http://s1.local/v1/chat/completions",
+            "http://s2.remote/v1/chat/completions",
+        ]
+
+        # 4. Explicit non-virtual model passthrough
+        r_exp = client.post(
+            "/v1/chat/completions",
+            json={"model": "gpt-4o", "messages": [{"role": "user", "content": "このメモを3行で要約して"}]},
+        )
+        assert r_exp.status_code == 200
+        assert r_exp.headers["X-Pico-Route-Reason"] == "explicit_model"
+        assert calls[-1][1]["model"] == "gpt-4o"

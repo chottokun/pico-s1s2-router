@@ -1,8 +1,6 @@
 # Sample LiteLLM Proxy configuration using pico-s1s2-router (async_pre_call_hook)
-# Prerequisite: place a `pico_litellm_entry.py` module on PYTHONPATH that exposes:
-#   from pico_s1s2_router.integrations import PicoS1S2LiteLLMHook
-#   proxy_handler_instance = PicoS1S2LiteLLMHook(cartridge_dir="./out_s1s2_cartridge")
-# Launch: PYTHONPATH=src:. litellm --config configs/litellm_config.sample.yaml --port 4000
+# Set PICO_CARTRIDGE_DIR=./out_s1s2_cartridge (default when run from repository root).
+# Launch: PICO_CARTRIDGE_DIR=./out_s1s2_cartridge litellm --config configs/litellm_config.sample.yaml --port 4000
 
 model_list:
   # Virtual entry model intercepted by PicoS1S2LiteLLMHook
@@ -28,4 +26,4 @@ model_list:
 
 litellm_settings:
   callbacks:
-    - pico_litellm_entry.proxy_handler_instance
+    - pico_s1s2_router.integrations.litellm_hook.PicoS1S2LiteLLMHook

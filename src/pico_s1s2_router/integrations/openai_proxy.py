@@ -8,9 +8,21 @@ optional [ESCALATE] 2-stage fallback for non-streaming responses.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Dict, Optional
 
+try:
+    import httpx
+    from fastapi import FastAPI, HTTPException, Request
+    from fastapi.responses import JSONResponse, StreamingResponse
+
+    _PROXY_IMPORT_ERROR: Optional[ImportError] = None
+except ImportError as exc:  # pragma: no cover - optional [proxy] extras
+    _PROXY_IMPORT_ERROR = exc
+
+from ..cartridge import load_s1s2_cartridge
 from ..router import RouteDecision, System1System2Router
 from .litellm_hook import extract_last_user_text
 
@@ -45,6 +57,16 @@ class OpenAICompatRouterProxy:
 
     def resolve_request(self, payload: Dict[str, Any]) -> tuple[UpstreamEndpoint, Dict[str, Any], RouteDecision]:
         """Decide upstream endpoint and rewrite model name for an OpenAI chat payload."""
+        requested_model = payload.get("model")
+        if requested_model and requested_model != self.virtual_model:
+            if requested_model == self.s1_upstream.model:
+                upstream = self.s1_upstream
+                dec = RouteDecision(target="SYSTEM_1", reason="explicit_model")
+            else:
+                upstream = self.s2_upstream
+                dec = RouteDecision(target="SYSTEM_2", reason="explicit_model")
+            return upstream, dict(payload), dec
+
         messages = payload.get("messages") or []
         last_text, has_non_text = extract_last_user_text(messages)
         ctx = {
@@ -75,11 +97,12 @@ class OpenAICompatRouterProxy:
 def create_fastapi_proxy_app(proxy: OpenAICompatRouterProxy) -> Any:
     """Build a ready-to-run FastAPI OpenAI/llama.cpp-compatible proxy app.
 
-    Requires optional dependencies: `pip install fastapi uvicorn httpx`.
+    Requires optional dependencies: `pip install "pico-s1s2-router[proxy]"`.
     """
-    from fastapi import FastAPI, HTTPException, Request
-    from fastapi.responses import JSONResponse, StreamingResponse
-    import httpx
+    if _PROXY_IMPORT_ERROR is not None:
+        raise ImportError(
+            'FastAPI proxy requires optional dependencies: pip install "pico-s1s2-router[proxy]"'
+        ) from _PROXY_IMPORT_ERROR
 
     app = FastAPI(title="Pico-S1S2 OpenAI / llama.cpp Compatible Router Proxy")
 
@@ -126,7 +149,7 @@ def create_fastapi_proxy_app(proxy: OpenAICompatRouterProxy) -> Any:
             body = resp.json()
 
             # 2-stage fallback: if S1 emits [ESCALATE], transparently retry on S2
-            if dec.target == "SYSTEM_1" and proxy.should_escalate_response(body):
+            if dec.target == "SYSTEM_1" and dec.reason != "explicit_model" and proxy.should_escalate_response(body):
                 s2_payload = dict(payload)
                 s2_payload["model"] = proxy.s2_upstream.model
                 s2_url = f"{proxy.s2_upstream.base_url.rstrip('/')}/chat/completions"
@@ -144,3 +167,32 @@ def create_fastapi_proxy_app(proxy: OpenAICompatRouterProxy) -> Any:
             return JSONResponse(content=body, headers=route_headers)
 
     return app
+
+
+def create_app_from_env() -> Any:
+    """Create a FastAPI proxy app configured from environment variables (for `uvicorn --factory`)."""
+    cartridge_dir = os.environ.get("PICO_CARTRIDGE_DIR", "./out_s1s2_cartridge")
+    env_onnx = os.environ.get("PICO_USE_ONNX")
+    if env_onnx is None:
+        use_onnx = (Path(cartridge_dir) / "model_fp32.onnx").exists()
+    else:
+        use_onnx = env_onnx.lower() not in ("0", "false", "no")
+    router, _ = load_s1s2_cartridge(cartridge_dir, use_onnx=use_onnx)
+    s1 = UpstreamEndpoint(
+        base_url=os.environ.get("PICO_S1_BASE_URL", "http://127.0.0.1:8081/v1"),
+        model=os.environ.get("PICO_S1_MODEL", "local-llama-cpp"),
+        api_key=os.environ.get("PICO_S1_API_KEY", "dummy"),
+    )
+    s2 = UpstreamEndpoint(
+        base_url=os.environ.get("PICO_S2_BASE_URL", "https://api.openai.com/v1"),
+        model=os.environ.get("PICO_S2_MODEL", "gpt-4o"),
+        api_key=os.environ.get("PICO_S2_API_KEY", os.environ.get("OPENAI_API_KEY", "dummy")),
+    )
+    proxy = OpenAICompatRouterProxy(
+        router=router,
+        s1_upstream=s1,
+        s2_upstream=s2,
+        virtual_model=os.environ.get("PICO_VIRTUAL_MODEL", "auto-s1s2"),
+        max_s1_turns=int(os.environ.get("PICO_MAX_S1_TURNS", "4")),
+    )
+    return create_fastapi_proxy_app(proxy)

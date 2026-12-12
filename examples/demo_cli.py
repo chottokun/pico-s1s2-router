@@ -60,7 +60,7 @@ def build_demo_router(model_dir: Path, backend: str = "onnx") -> System1System2R
     if backend == "onnx":
         if OnnxPicoIntentEmbedder is None:
             raise RuntimeError("onnxruntime is not installed. Run: pip install -e '.[onnx]'")
-        onnx_path = model_dir / "pico_intent_ja_90_fp32.onnx"
+        onnx_path = model_dir / "pico_intent_ja_90_general_fp32.onnx"
         embedder = OnnxPicoIntentEmbedder.from_pretrained(
             onnx_path=onnx_path,
             sp_model_path=sp_path,

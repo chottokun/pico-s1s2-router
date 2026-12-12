@@ -31,7 +31,7 @@ pico-s1s2-router/
 │   ├── LICENSE-WEIGHTS.txt                # 事前学習済み重みの CC BY-SA 4.0 ライセンス表記
 │   ├── README.txt                         # モデル資産の仕様・来歴
 │   ├── pico_intent_ja_90.safetensors      # PyTorch / SafeTensors 重み（~358 KiB）
-│   ├── pico_intent_ja_90_fp32.onnx        # ONNX Runtime FP32 モデル（~647 KiB）
+│   ├── pico_intent_ja_90_general_fp32.onnx # ONNX Runtime FP32 モデル（汎用蒸留版、~647 KiB）
 │   └── pico_intent_ja_sp.model            # SentencePiece Unigram トークナイザー（~277 KiB）
 ├── src/pico_s1s2_router/
 │   ├── __init__.py                        # 公開 API
@@ -105,7 +105,7 @@ from pico_s1s2_router import (
 )
 
 sp = spm.SentencePieceProcessor(model_file="./models/pico_intent_ja_sp.model")
-embedder = OnnxPicoIntentEmbedder("./models/pico_intent_ja_90_fp32.onnx", sp)
+embedder = OnnxPicoIntentEmbedder("./models/pico_intent_ja_90_general_fp32.onnx", sp)
 router = System1System2Router(
     embedder=embedder,
     s1_profiles=[{"profile_id": "simple_summary", "description_ja": "定型文の短い要約", "examples_ja": ["このメモを3行で要約してください"]}],

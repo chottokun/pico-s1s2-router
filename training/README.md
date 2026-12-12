@@ -44,6 +44,6 @@ cp ./work/stage3_distill/pico_intent_ja_90.safetensors ./models/pico_intent_ja_9
 PYTHONPATH=src python3 experiments/reproduce_s1s2_dreaming.py --model-dir ./models
 ```
 
-> ONNX FP32 モデル（`pico_intent_ja_90_fp32.onnx`）もあわせて再生成する場合は、`export_pico_intent_onnx_fp32`（`src/pico_s1s2_router/onnx_embedder.py`）または `save_s1s2_cartridge(..., export_onnx=True)` を実行してください。
+> ONNX FP32 モデル（`pico_intent_ja_90_general_fp32.onnx`）もあわせて再生成する場合は、`export_pico_intent_onnx_fp32`（`src/pico_s1s2_router/onnx_embedder.py`）または `save_s1s2_cartridge(..., export_onnx=True)` を実行してください。
 
 > **パディング仕様に関する注意**: Stage 3 の汎用蒸留では GPU スループットのためミニバッチパディングを行いますが、Stage 4（Nightly Dreaming）および推論時（`PicoIntentEmbedder` / `OnnxPicoIntentEmbedder`）では `batch=1` 非パディング推論を用いることで、Depthwise Conv1d に起因するパディング長ドリフトを完全に排除しています。

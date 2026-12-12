@@ -64,7 +64,7 @@ def main():
     pt_emb = PicoIntentEmbedder.from_pretrained(sp_path, weights_path, strip_spaces=True)
 
     with tempfile.TemporaryDirectory() as tmpd:
-        onnx_path = export_pico_intent_onnx_fp32(pt_emb, Path(tmpd) / "pico_intent_ja_90_fp32.onnx")
+        onnx_path = export_pico_intent_onnx_fp32(pt_emb, Path(tmpd) / "pico_intent_ja_90_general_fp32.onnx")
         ort_emb = OnnxPicoIntentEmbedder.from_pretrained(onnx_path, sp_path, strip_spaces=True, intra_op_threads=1)
 
         texts = [item["text"] for item in bench]

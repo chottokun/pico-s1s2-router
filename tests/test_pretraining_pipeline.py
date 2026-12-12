@@ -171,7 +171,7 @@ def test_offline_three_stage_pretraining_smoke(tmp_path: Path):
 def test_demo_cli_one_shot():
     repo_root = Path(__file__).resolve().parents[1]
     model_dir = repo_root / "models"
-    onnx_path = model_dir / "pico_intent_ja_90_fp32.onnx"
+    onnx_path = model_dir / "pico_intent_ja_90_general_fp32.onnx"
     if not onnx_path.exists():
         pytest.skip(f"ONNX model not found at {onnx_path}")
     env = {**os.environ, "PYTHONPATH": str(repo_root / "src")}

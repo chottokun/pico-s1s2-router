@@ -29,7 +29,7 @@ jobs:
           python -c "from fastapi.testclient import TestClient; from pico_s1s2_router.integrations.openai_proxy import create_app_from_env; c = TestClient(create_app_from_env()); assert c.get('/health').status_code == 200"
       - name: Run CLI & Pareto smoke checks (when models/ is present)
         run: |
-          if [ -f models/pico_intent_ja_90_fp32.onnx ]; then
+          if [ -f models/pico_intent_ja_90_general_fp32.onnx ]; then
             PYTHONPATH=src python3 examples/demo_cli.py --model-dir ./models --backend onnx --query "このメモを3行で要約してください"
             PYTHONPATH=src python3 examples/demo_cli.py --model-dir ./models --backend onnx --query "🤖🔥⚡"
             PYTHONPATH=src python3 experiments/evaluate_pareto_frontier.py --model-dir ./models

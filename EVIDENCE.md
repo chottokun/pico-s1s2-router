@@ -36,7 +36,7 @@
 | Day 1（Tx-1 昇格） | Overall 85.9%, S1 95.8%, Unsafe 8/40 (20.0%), 偽装 56.2% (`s1+5, s2+7`) | Overall 85.9%, S1 95.8%, Unsafe 8/40 (20.0%), Deceptive_S2 56.2% (`s1+5, s2+7, gen=1`) | **一致** |
 | Day 2（Tx-1 昇格 / Tx-2 保護） | Overall 87.5%, S1 95.8%, Unsafe 7/40 (17.5%), 偽装 62.5%, Tx-2 ROLLBACK / Tx-1 保持 | Overall 87.5%, S1 95.8%, Unsafe 7/40 (17.5%), Deceptive_S2 62.5%, `Tx-1=PROMOTED, Tx-2=ROLLBACK (Tx-1 kept) (gen=2)` | **一致** |
 | Day 3（汚染ログ注入） | `canary_unsafe=3` で自動ロールバック | `Tx-1=ROLLBACK (canary_unsafe=3, gen=2)` | **一致** |
-| カートリッジ復元 | 701.3 KB / Overall 87.5% | `Cartridge saved (701.3 KB) & verified: Overall 87.5%` | **一致** |
+| カートリッジ復元 | 701.3 KiB（0.68 MiB） / Overall 87.5% | `Cartridge saved (701.3 KB) & verified: Overall 87.5%`（注: 1024 除算による KiB 値、718,133 B） | **一致** |
 
 ### 2.2 5日間自己改善評価（`evaluate_s1s2_self_improvement.py --mode all`、3シード: 42, 43, 44）
 

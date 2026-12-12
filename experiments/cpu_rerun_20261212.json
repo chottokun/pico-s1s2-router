@@ -85,11 +85,11 @@
         "e2e_onnx": "Overall 96.9%, S1_Offload 91.7%, Unsafe 0.0%, p50=0.68ms (p95=0.89ms)"
       },
       "documented_values": {
-        "EVIDENCE.md_s2_5": "mean_cos=1.000000, max_abs_diff=2.38e-07; Embedder PT 2.40ms / ONNX 0.63ms; E2E PT 2.57ms / ONNX 0.89ms; 96.9% / 91.7% / 0.0%",
+        "EVIDENCE.md_s2_5": "mean_cos=1.000000, max_abs_diff=8.94e-08; Embedder PT 1.97ms / ONNX 0.30ms; E2E PT 2.40ms / ONNX 0.63ms; 96.9% / 91.7% / 0.0%",
         "README.md_L7": "ONNX FP32 p50 0.63 ms, PyTorch p50 2.40 ms"
       },
       "match": "latency-environment-dependent",
-      "notes": "Accuracy and cosine parity (1.000000) match exactly. max_abs_diff is 1.19e-07 vs documented 2.38e-07 (both within FP32 ~1e-7 rounding under current PyTorch 2.15/ORT 1.32). Latencies reflect current CPU environment (ONNX embedder 0.36 ms / E2E 0.68 ms vs PyTorch 2.67 ms / 2.97 ms)."
+      "notes": "Accuracy and cosine parity (1.000000) match exactly. max_abs_diff is 1.19e-07 vs documented 8.94e-08 (both within FP32 ~1e-7 rounding under current PyTorch 2.15/ORT 1.32). Latencies reflect current CPU environment (ONNX embedder 0.36 ms / E2E 0.68 ms vs PyTorch 2.67 ms / 2.97 ms)."
     },
     {
       "script": "experiments/evidence_strengthening.py",
@@ -97,7 +97,7 @@
       "exit_code": 0,
       "wall_time_sec": 88.35,
       "key_measured_values": {
-        "part2_heldout_day0_overall": "68.3%",
+        "part2_heldout_day0_overall": "78.3%",
         "part2_heldout_day5_tx1_overall": "83.3% (Unsafe 16.7%, S1 Recall 83.3%)",
         "part2_heldout_day0_p50_ms": 3.063,
         "part2_heldout_day5_tx1_p50_ms": 2.957,

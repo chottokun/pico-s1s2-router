@@ -28,7 +28,7 @@
 | `reproduce_s1s2_dreaming.py` | Day 0 `79.7% / 30.0%`, Day 1 `85.9% / 20.0%`, Day 2 `87.5% / 17.5%`, Day 3 `ROLLBACK (canary_unsafe=3)`, 復元 `701.3 KB (718,133 B) / 87.5%`, p50 `2.90 / 2.90 / 2.98 ms` | `EVIDENCE.md` §2.1: 精度・ロールバック・復元率一致; `README.md`: `701.3 KiB`, p50 `2.22 / 2.20 / 2.26 ms` | 決定論値 **完全一致** / 遅延は環境依存 |
 | `evaluate_s1s2_self_improvement.py --mode all` | Static `79.7±0.0%`, Tx-1 only `95.3±0.0% (Unsafe 5.0±0.0%)`, Tx-1+Tx-2 `95.8±0.7% (1.7±2.4%)`, Naive `89.6±3.7%`, ノイズ 0/10/20% 全条件一致 | `EVIDENCE.md` §2.2–§2.3, `README.md` | **完全一致** |
 | `evaluate_pareto_frontier.py` | Day 0 Aggressive `(0.15, +0.15) -> 87.5% / 10.0% / 89.1%`、Day 5 Zero-Risk `(0.15, +0.12) -> 95.8% / 0/40 (0.0%) / 98.4%` | `EVIDENCE.md` §2.4, `README.md` | **完全一致** |
-| `benchmark_onnx_vs_pytorch.py` | `mean_cos=1.000000`, `max_abs_diff=1.19e-07`; Embedder PT `2.67 ms` (p95 `3.70 ms`) / ONNX `0.36 ms` (p95 `0.48 ms`); Router E2E PT `2.97 ms` (p95 `3.72 ms`) / ONNX `0.68 ms` (p95 `0.89 ms`); 精度 `96.9% / 91.7% / 0.0%` | `EVIDENCE.md` §2.5 (`max_abs_diff=2.38e-07` 等), `README.md` (旧環境 `0.30/0.63 ms`, PT `1.97/2.40 ms`) | 精度・cos **完全一致** / 遅延・`max_abs_diff` に微小差 |
+| `benchmark_onnx_vs_pytorch.py` | `mean_cos=1.000000`, `max_abs_diff=1.19e-07`; Embedder PT `2.67 ms` (p95 `3.70 ms`) / ONNX `0.36 ms` (p95 `0.48 ms`); Router E2E PT `2.97 ms` (p95 `3.72 ms`) / ONNX `0.68 ms` (p95 `0.89 ms`); 精度 `96.9% / 91.7% / 0.0%` | `EVIDENCE.md` §2.5 (`max_abs_diff=8.94e-08`; Embedder PT `1.97 ms` / ONNX `0.30 ms`; E2E PT `2.40 ms` / ONNX `0.63 ms`), `README.md` (旧環境 `0.30/0.63 ms`, PT `1.97/2.40 ms`) | 精度・cos **完全一致** / 遅延・`max_abs_diff` に微小差 |
 | `evidence_strengthening.py` (`/tmp/pico_evidence_rerun.json`) | 全予測・精度（Day 5 Tx-1 Held-out `83.3% / Unsafe 16.7%`, Tx-2 `4/6` 早期停止・`3/4` ロールバック）が `evidence_results.json` と完全一致。p50 `3.063 / 2.957 ms`, `wall_time=82.78 s` | `evidence_results.json` (p50 `1.916 / 1.911 ms`, `wall_time=54.24 s`) | 非遅延項目 **完全一致** / 遅延・実行時間は環境依存 |
 | 静的検査 (`models/SHA256SUMS.txt` & `out_s1s2_cartridge/`) | SHA-256 3/3 一致、カートリッジ合計 `718,133 B` (`701.30 KiB`) | `SHA256SUMS.txt` / `README.md` (`701.3 KiB`) | **完全一致** |
 
@@ -41,7 +41,7 @@
    - **既存記載**: 初版 CPU 環境では Embedder ONNX `0.30 ms` / E2E ONNX `0.63 ms` / PyTorch `2.40 ms`、3 日間 `2.22–2.26 ms`、archived `1.91–1.92 ms`（`54.24 s`）。
    - **原因**: CPU マイクロアーキテクチャ・動作クロック・PyTorch `2.15.0+cpu` / ORT `1.32.0` のスレッド/演算スケジューリング差による環境依存変動。一方、精度・オフロード率・ロールバック挙動は 100% 不変であった。
 2. **`max_abs_diff` の指数・仮数部の差（実装・ランタイム要因）**:
-   - **実測**: `1.19e-07`（2026-12-12）vs `8.94e-08`（旧 `README.md`）/ `2.38e-07`（`EVIDENCE.md` §2.5）。
+   - **実測**: `1.19e-07`（2026-12-12）vs `8.94e-08`（旧 `README.md` および `EVIDENCE.md` §2.5）。
    - **原因**: いずれも FP32 の丸め誤差オーダー（$\sim 10^{-7}$）に収まっており、PyTorch / ONNX Runtime のバージョン差による浮動小数点演算順序の微小な違いに起因する（`mean_cos=1.000000` で判定は完全一致）。
 
 ---

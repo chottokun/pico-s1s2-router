@@ -164,7 +164,8 @@ PYTHONPATH=src python3 experiments/reproduce_s1s2_dreaming.py --model-dir ./mode
 | **Tx-1 + Tx-2（ゲート付き）** | 79.7% / 30.0% | 90.6±3.4% / 5.8±8.2% | **95.8±0.7%** | 91.7±3.4% | **1.7±2.4%** | **95.8±5.9%** |
 | Naive 逐次 FT（ゲートなし） | 79.7% / 30.0% | 83.3±3.9% / 14.2% | 89.6±3.7% | 77.8±2.0% | 3.3±4.7% | 100.0±0.0% |
 
-- **Tx-1 の圧倒的有効性と安定性**: Tx-1 のみ構成では S1 オフロード率（`95.8%`）を一切損なうことなく、5 日間で Overall を **`79.7% → 95.3%`**、Unsafe Offload を **`30.0% → 5.0%`**（6 分の 1）へ削減し、シード分散ゼロの安定した挙動を示しました。一方、ゲート付き `Tx-1 + Tx-2` 構成では一部シードで Tx-2 が昇格するためシード分散が生じ、Overall（`95.8±0.7%`）・Unsafe（`1.7±2.4%`）・偽装捕捉（`95.8±5.9%`）は良化するものの、S1 オフロード率は `91.7±3.4%` へやや低下しました。
+- **Tx-1 の高い有効性と安定性**: Tx-1 のみ構成では S1 オフロード率（`95.8%`）を一切損なうことなく、5 日間で Overall を **`79.7% → 95.3%`**、Unsafe Offload を **`30.0% → 5.0%`**（6 分の 1）へ削減し、シード分散ゼロの安定した挙動を示しました。一方、ゲート付き `Tx-1 + Tx-2` 構成では一部シードで Tx-2 が昇格するためシード分散が生じ、Overall（`95.8±0.7%`）・Unsafe（`1.7±2.4%`）・偽装捕捉（`95.8±5.9%`）は良化するものの、S1 オフロード率は `91.7±3.4%` へやや低下しました。
+- **独立 held-out ギャップと Tx-2 ロールバック率**: 独立 60 件 held-out では Day 5 Tx-1 が **Overall `83.3%` / Unsafe `16.7%`**（ベンチマーク比 `-12.0 pt`）に留まり、Tx-2 の 6 サイクル連続安定性試験では **4 回中 3 回（3/4）でロールバック** が発生しました（詳細: [EVIDENCE.md](EVIDENCE.md) §3–§4）。
 - **ナイーブ FT の課題**: ゲート・正則化なしの逐次 FT は S1 側の表現を潰し、`S1 オフロード率` が `95.8% → 77.8±2.0%` へ低下（過剰エスカレーション）しました。
 - **フィードバック誤ラベル耐性（0% / 10% / 20%）**: 10%・20% ノイズ下の構成別実測は次の通りです。
   - **ゲートのみ**: 10% ノイズでロールバック 0 回・Unsafe `0.0%`（Overall `90.6%`）、20% ノイズでロールバック 2 回・Unsafe `20.0%`（Overall `79.7%`）。
@@ -186,14 +187,14 @@ PYTHONPATH=src python3 experiments/reproduce_s1s2_dreaming.py --model-dir ./mode
 
 ---
 
-## ONNX Runtime FP32 推論統合（End-to-End 約 0.6 ms / 実測 p50 0.63 ms）
+## ONNX Runtime FP32 推論統合（2026-12-12 CPU 再計測: Router E2E p50 0.68 ms）
 
-`OnnxPicoIntentEmbedder` および `export_pico_intent_onnx_fp32` により、学習・自己改善済みモデルの ONNX FP32 推論切り替えに対応しています（`experiments/benchmark_onnx_vs_pytorch.py`）。
+`OnnxPicoIntentEmbedder` および `export_pico_intent_onnx_fp32` により、学習・自己改善済みモデルの ONNX FP32 推論切り替えに対応しています（`experiments/benchmark_onnx_vs_pytorch.py`、評価状態: `Day 5 Tx-1, enable_noise_quarantine=True, tau_abs=0.15, s2_margin=0.12`、64 件ベンチマーク、`batch=1`, `intra_op=1`、CPU 環境依存）。
 
 | 推論バックエンド | Embedder p50 (p95) | Router End-to-End p50 (p95) | 埋め込み一致度 (Cosine) | Overall / S1 オフロード率 / Unsafe |
 | :--- | :---: | :---: | :---: | :---: |
-| PyTorch (`PicoIntentEmbedder`) | 1.97 ms (2.17 ms) | 2.40 ms (2.69 ms) | 基準 | 96.9% / 91.7% / 0.0% |
-| **ONNX Runtime FP32 (`intra_op=1`)** | **0.30 ms (0.37 ms)** | **0.63 ms (0.81 ms)** | **1.000000** (`max_diff=8.94e-08`) | **96.9% / 91.7% / 0.0%** |
+| PyTorch (`PicoIntentEmbedder`) | 2.67 ms (3.70 ms) | 2.97 ms (3.72 ms) | 基準 | 96.9% / 91.7% / 0.0% |
+| **ONNX Runtime FP32 (`intra_op=1`)** | **0.36 ms (0.48 ms)** | **0.68 ms (0.89 ms)** | **1.000000** (`max_diff=1.19e-07`) | **96.9% / 91.7% / 0.0%** |
 
 ---
 

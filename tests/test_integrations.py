@@ -214,6 +214,17 @@ def test_openai_proxy_fastapi_http_routes_and_escalate(monkeypatch):
     def mock_handler(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content.decode("utf-8"))
         calls.append((str(request.url), body))
+        if body.get("stream"):
+            sse_payload = (
+                b'data: {"choices":[{"delta":{"content":"chunk1"}}]}\n\n'
+                b'data: {"choices":[{"delta":{"content":"chunk2"}}]}\n\n'
+                b"data: [DONE]\n\n"
+            )
+            return httpx.Response(
+                200,
+                headers={"Content-Type": "text/event-stream"},
+                content=sse_payload,
+            )
         user_text = body["messages"][-1]["content"]
         if str(request.url).startswith("http://s1.local/v1"):
             if "ESCALATE_ME" in user_text:
@@ -292,6 +303,18 @@ def test_openai_proxy_fastapi_http_routes_and_escalate(monkeypatch):
         assert r_exp.status_code == 200
         assert r_exp.headers["X-Pico-Route-Reason"] == "explicit_model"
         assert calls[-1][1]["model"] == "gpt-4o"
+
+        # 5. Streaming SSE response (stream=True)
+        with client.stream(
+            "POST",
+            "/v1/chat/completions",
+            json={"model": "auto-s1s2", "stream": True, "messages": [{"role": "user", "content": "このメモを3行で要約して"}]},
+        ) as r_stream:
+            assert r_stream.status_code == 200
+            assert r_stream.headers["content-type"].startswith("text/event-stream")
+            assert r_stream.headers["X-Pico-Route-Target"] == "SYSTEM_1"
+            chunks = "".join(r_stream.iter_text())
+            assert "chunk1" in chunks and "chunk2" in chunks and "[DONE]" in chunks
 
 
 def test_litellm_lazy_callback_instance_not_loaded_on_import(monkeypatch):

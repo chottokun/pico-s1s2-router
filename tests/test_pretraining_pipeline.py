@@ -300,9 +300,12 @@ def test_distill_general_with_mock_teacher(tmp_path: Path, monkeypatch, capsys):
 
     distill_general.main()
 
+    import re
+
     captured = capsys.readouterr().out
     assert "teacher eval triplet acc:" in captured
-    assert "distill=" in captured
+    distill_matches = re.findall(r"distill=([0-9]+(?:\.[0-9]+)?)", captured)
+    assert distill_matches and any(float(val) > 0.0 for val in distill_matches)
     assert len(encode_calls) == 1 and len(encode_calls[0]) > 0
     assert (out_dir / "pico_intent_ja_90.safetensors").exists()
     assert (out_dir / "config.json").exists()

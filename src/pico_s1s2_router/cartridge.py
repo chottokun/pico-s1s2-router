@@ -44,7 +44,7 @@ def save_s1s2_cartridge(
     extra_meta: Optional[dict] = None,
     export_onnx: bool = False,
 ) -> Dict[str, float]:
-    """Save a portable S1/S2 Routing Cartridge (< 1 MB)."""
+    """Save a portable S1/S2 Routing Cartridge (< 1 MiB)."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
 

@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets & local configs
+.env
+.env.*
+configs/litellm_config.yaml
+
+# Runtime telemetry, cartridges, and temporary outputs
+*.jsonl
+!data/*.jsonl
+!experiments/*.jsonl
+out_*_cartridge/
+*_results.json
+work/
+_archive_dev_logs/
+AGY_*.md

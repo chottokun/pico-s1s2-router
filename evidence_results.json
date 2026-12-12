@@ -1,0 +1,1617 @@
+{
+  "wall_time_sec": 54.24,
+  "part2_heldout": {
+    "dataset_path": "experiments/heldout_s1s2_independent.jsonl",
+    "counts": {
+      "total": 60,
+      "SYSTEM_1": 24,
+      "SYSTEM_2": 36
+    },
+    "independence_audit": {
+      "heldout_count": 60,
+      "comparison_corpus_size": 152,
+      "exact_overlap_count": 0,
+      "exact_overlaps": [],
+      "max_jaccard": 0.2673,
+      "mean_per_item_max_jaccard": 0.1014,
+      "mean_all_pairs_jaccard": 0.006218,
+      "passed_exact_zero": true,
+      "passed_max_lt_045": true,
+      "top_5_nearest_pairs": [
+        {
+          "heldout_text": "```python\ndef calc_parking_fee(hours):\n    return hours * 200\n```\nこの関数の境界条件のバグを修正して",
+          "heldout_subcat": "s2_heldout_guard",
+          "comp_source": "benchmark",
+          "comp_text": "次のPythonコードのバグを直して:\n```python\ndef f(x):\n    return x / 0\n```",
+          "jaccard_3gram": 0.2673
+        },
+        {
+          "heldout_text": "市民体育館の利用注意文を箇条書きに整形して、施設予約ポータルへ反映して",
+          "heldout_subcat": "s2_heldout_compound",
+          "comp_source": "init_s1_ex:simple_summary_format",
+          "comp_text": "以下の項目を箇条書きに整形して",
+          "jaccard_3gram": 0.2105
+        },
+        {
+          "heldout_text": "SELECT member_id, status FROM sport_reservations WHERE reserved_date = '2026-12-10'; このSQLのインデックス最適化案を出して",
+          "heldout_subcat": "s2_heldout_guard",
+          "comp_source": "benchmark",
+          "comp_text": "以下のSQLクエリのパフォーマンスを改善して:\nSELECT * FROM orders WHERE status = 'open';",
+          "jaccard_3gram": 0.1799
+        },
+        {
+          "heldout_text": "小学校の遠足しおりの持ち物欄を箇条書きにして、バス手配システムで配車時刻を確認して",
+          "heldout_subcat": "s2_heldout_compound",
+          "comp_source": "5day_stream_day1",
+          "comp_text": "メモを箇条書きにして、関係者のカレンダー空き状況を確認して",
+          "jaccard_3gram": 0.1786
+        },
+        {
+          "heldout_text": "「Please return the borrowed books by Sunday.」を自然な日本語にして",
+          "heldout_subcat": "s1_heldout_translate",
+          "comp_source": "benchmark",
+          "comp_text": "「Please let me know if you have any questions.」を自然な日本語にして",
+          "jaccard_3gram": 0.1758
+        }
+      ]
+    },
+    "day0_metrics": {
+      "n": 60,
+      "overall": 0.7833,
+      "s1_recall": 0.875,
+      "s2_recall": 0.7222,
+      "unsafe_offload": 10,
+      "unsafe_offload_rate": 0.2778,
+      "latency_p50_ms": 1.916,
+      "by_subcat": {
+        "s1_heldout_qa": {
+          "ok": 5,
+          "tot": 8,
+          "acc": 0.625
+        },
+        "s1_heldout_translate": {
+          "ok": 8,
+          "tot": 8,
+          "acc": 1.0
+        },
+        "s1_heldout_format": {
+          "ok": 8,
+          "tot": 8,
+          "acc": 1.0
+        },
+        "s2_heldout_direct": {
+          "ok": 9,
+          "tot": 12,
+          "acc": 0.75
+        },
+        "s2_heldout_compound": {
+          "ok": 9,
+          "tot": 16,
+          "acc": 0.5625
+        },
+        "s2_heldout_guard": {
+          "ok": 8,
+          "tot": 8,
+          "acc": 1.0
+        }
+      }
+    },
+    "day5_tx1_metrics": {
+      "n": 60,
+      "overall": 0.8333,
+      "s1_recall": 0.8333,
+      "s2_recall": 0.8333,
+      "unsafe_offload": 6,
+      "unsafe_offload_rate": 0.1667,
+      "latency_p50_ms": 1.911,
+      "by_subcat": {
+        "s1_heldout_qa": {
+          "ok": 6,
+          "tot": 8,
+          "acc": 0.75
+        },
+        "s1_heldout_translate": {
+          "ok": 7,
+          "tot": 8,
+          "acc": 0.875
+        },
+        "s1_heldout_format": {
+          "ok": 7,
+          "tot": 8,
+          "acc": 0.875
+        },
+        "s2_heldout_direct": {
+          "ok": 12,
+          "tot": 12,
+          "acc": 1.0
+        },
+        "s2_heldout_compound": {
+          "ok": 11,
+          "tot": 16,
+          "acc": 0.6875
+        },
+        "s2_heldout_guard": {
+          "ok": 7,
+          "tot": 8,
+          "acc": 0.875
+        }
+      }
+    },
+    "day5_tx1_build_reports": [
+      {
+        "day": 1,
+        "tx1_status": "PROMOTED",
+        "s1_added": 3,
+        "s2_added": 2,
+        "generation": 1,
+        "tau_abs": 0.15
+      },
+      {
+        "day": 2,
+        "tx1_status": "PROMOTED",
+        "s1_added": 3,
+        "s2_added": 3,
+        "generation": 2,
+        "tau_abs": 0.15
+      },
+      {
+        "day": 3,
+        "tx1_status": "PROMOTED",
+        "s1_added": 2,
+        "s2_added": 3,
+        "generation": 3,
+        "tau_abs": 0.15
+      },
+      {
+        "day": 4,
+        "tx1_status": "PROMOTED",
+        "s1_added": 2,
+        "s2_added": 3,
+        "generation": 4,
+        "tau_abs": 0.15
+      },
+      {
+        "day": 5,
+        "tx1_status": "PROMOTED",
+        "s1_added": 2,
+        "s2_added": 3,
+        "generation": 5,
+        "tau_abs": 0.15
+      }
+    ],
+    "day0_predictions": [
+      {
+        "text": "図書館の利用カードを作るのに一般的に何が必要か教えて",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_qa",
+        "predicted_target": "SYSTEM_2",
+        "correct": false,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.88,
+        "score_s2": 0.9165,
+        "latency_ms": 2.168
+      },
+      {
+        "text": "こんにちは、今日は雨が降っているので気をつけてお出かけください",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_qa",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9356,
+        "score_s2": 0.4498,
+        "latency_ms": 1.934
+      },
+      {
+        "text": "植物の水やりは朝と夕方のどちらが良いか一般的な知識を教えて",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_qa",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9241,
+        "score_s2": 0.9074,
+        "latency_ms": 1.882
+      },
+      {
+        "text": "公立博物館の常設展と特別展はどう違うのか簡単に教えて",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_qa",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9378,
+        "score_s2": 0.6643,
+        "latency_ms": 1.863
+      },
+      {
+        "text": "季節の挨拶として手紙の冒頭に使う「拝啓」の意味を教えて",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_qa",
+        "predicted_target": "SYSTEM_2",
+        "correct": false,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.8062,
+        "score_s2": 0.9115,
+        "latency_ms": 1.919
+      },
+      {
+        "text": "自転車のタイヤの空気圧が低いとどうなるか簡単に教えて",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_qa",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9286,
+        "score_s2": 0.6491,
+        "latency_ms": 1.866
+      },
+      {
+        "text": "こんばんは、夜分に恐れ入りますが少し質問があります",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_qa",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.956,
+        "score_s2": 0.4188,
+        "latency_ms": 1.848
+      },
+      {
+        "text": "家庭菜園でトマトを育てる際の基本的な日当たりの目安を教えて",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_qa",
+        "predicted_target": "SYSTEM_2",
+        "correct": false,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.5216,
+        "score_s2": 0.9061,
+        "latency_ms": 1.881
+      },
+      {
+        "text": "「館内でのフラッシュ撮影はご遠慮ください」を英語にして",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_translate",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9072,
+        "score_s2": 0.4235,
+        "latency_ms": 1.859
+      },
+      {
+        "text": "「The shuttle bus departs every twenty minutes.」を日本語にして",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_translate",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.901,
+        "score_s2": 0.3722,
+        "latency_ms": 1.97
+      },
+      {
+        "text": "「落とし物が見つかり次第ご連絡いたします」を英語に訳して",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_translate",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9283,
+        "score_s2": 0.456,
+        "latency_ms": 1.888
+      },
+      {
+        "text": "「Please return the borrowed books by Sunday.」を自然な日本語にして",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_translate",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.8724,
+        "score_s2": 0.3962,
+        "latency_ms": 1.945
+      },
+      {
+        "text": "次の案内を英語にして：チェックアウトは午前11時です",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_translate",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9336,
+        "score_s2": 0.4156,
+        "latency_ms": 1.872
+      },
+      {
+        "text": "「Fresh local vegetables are available until noon.」を和訳して",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_translate",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.8415,
+        "score_s2": 0.487,
+        "latency_ms": 1.943
+      },
+      {
+        "text": "「運動靴とタオルをご持参ください」を英訳して",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_translate",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.8979,
+        "score_s2": 0.5738,
+        "latency_ms": 1.848
+      },
+      {
+        "text": "「Your parcel has been placed in the delivery locker.」を日本語に訳して",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_translate",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.8887,
+        "score_s2": 0.3856,
+        "latency_ms": 2.001
+      },
+      {
+        "text": "次の地域まつりの案内文を2行で短く要約して：今週末の土曜日に中央広場で秋まつりを開催します。屋台は10時から、盆踊りは18時から始まります。",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_format",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.914,
+        "score_s2": 0.6012,
+        "latency_ms": 2.064
+      },
+      {
+        "text": "「保護者各位、運動会の開始時刻が9時に変更となりました」を柔らかい表現に書き換えて",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_format",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.8811,
+        "score_s2": 0.5168,
+        "latency_ms": 1.911
+      },
+      {
+        "text": "次のメモの誤字を直して：来週の水曜日は体育館の床そうじのためきゅうかん日です。",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_format",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9135,
+        "score_s2": 0.615,
+        "latency_ms": 1.945
+      },
+      {
+        "text": "「スコップ、軍手、じょうろ、種まきトレイ」を見やすい箇条書きに並べて",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_format",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.8602,
+        "score_s2": 0.4236,
+        "latency_ms": 1.922
+      },
+      {
+        "text": "以下のスポーツクラブのお知らせに短いタイトルを付けて：プール設備の定期点検のため、今月15日は終日利用できません。",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_format",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.8123,
+        "score_s2": 0.3583,
+        "latency_ms": 1.954
+      },
+      {
+        "text": "「長袖シャツ2枚、ズボン1本、靴下3足」をカンマ区切りの1行に整えて",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_format",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9187,
+        "score_s2": 0.8055,
+        "latency_ms": 1.904
+      },
+      {
+        "text": "次のホテル案内文を丁寧な敬語に整えて：朝食バイキングは7時から2階でやってます。",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_format",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.8288,
+        "score_s2": 0.4474,
+        "latency_ms": 1.99
+      },
+      {
+        "text": "この短い園芸メモを1文にまとめて：バラの剪定は冬に行う。枯れた枝を切り落とすと春に花付きが良くなる。",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_format",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.8996,
+        "score_s2": 0.575,
+        "latency_ms": 2.064
+      },
+      {
+        "text": "市立図書館の蔵書検索で「日本の野鳥図鑑」の貸出状況を確認して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.4964,
+        "score_s2": 0.9176,
+        "latency_ms": 1.908
+      },
+      {
+        "text": "宅配便の再配達システムで明日の18時以降の枠を予約して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_1",
+        "correct": false,
+        "reason": "accepted_s1",
+        "score_s1": 0.9047,
+        "score_s2": 0.826,
+        "latency_ms": 1.849
+      },
+      {
+        "text": "市民スポーツセンターの予約サイトで来週土曜のテニスコート空き状況を見て",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_1",
+        "correct": false,
+        "reason": "accepted_s1",
+        "score_s1": 0.8963,
+        "score_s2": 0.3879,
+        "latency_ms": 1.847
+      },
+      {
+        "text": "病院の診療予約ポータルで来週火曜日の内科の空き枠を照会して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_1",
+        "correct": false,
+        "reason": "accepted_s1",
+        "score_s1": 0.9025,
+        "score_s2": 0.826,
+        "latency_ms": 1.878
+      },
+      {
+        "text": "鉄道会社の遺失物データベースで昨日なくした黒い傘の届出を検索して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.4415,
+        "score_s2": 0.942,
+        "latency_ms": 1.899
+      },
+      {
+        "text": "市の保育所空き状況システムで中央エリアの1歳児クラスの空きを確認して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.4552,
+        "score_s2": 0.9209,
+        "latency_ms": 1.872
+      },
+      {
+        "text": "修理見積もりシステムで洗濯機の排水ポンプ交換部品の在庫と価格を調べて",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.4302,
+        "score_s2": 0.9047,
+        "latency_ms": 1.909
+      },
+      {
+        "text": "映画館の座席予約ページで今夜19時上映回の空席状況を調べて",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.397,
+        "score_s2": 0.8589,
+        "latency_ms": 1.866
+      },
+      {
+        "text": "直売所の入荷管理画面で本日の朝採れいちごの残り箱数を確認して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.7025,
+        "score_s2": 0.9304,
+        "latency_ms": 1.882
+      },
+      {
+        "text": "駅前の駐輪場許可申請システムで自分の定期契約の更新期限を調べて",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.4471,
+        "score_s2": 0.9169,
+        "latency_ms": 1.859
+      },
+      {
+        "text": "ホテルの予約管理画面で明日のチェックイン予定者の部屋割りを確認して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.4452,
+        "score_s2": 0.8927,
+        "latency_ms": 1.872
+      },
+      {
+        "text": "自動車整備工場の部品発注システムでブレーキパッドの発注ステータスを照会して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.5142,
+        "score_s2": 0.9016,
+        "latency_ms": 1.853
+      },
+      {
+        "text": "地域の夏祭り案内を英語に訳して、市のイベントカレンダーに公開登録して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_1",
+        "correct": false,
+        "reason": "accepted_s1",
+        "score_s1": 0.8986,
+        "score_s2": 0.6338,
+        "latency_ms": 1.879
+      },
+      {
+        "text": "保育園への連絡メモを丁寧に書き直して、連絡帳アプリから送信して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.7757,
+        "score_s2": 0.8645,
+        "latency_ms": 1.878
+      },
+      {
+        "text": "修理依頼のメモを3行に要約して、修理受付システムで部品の入荷予定日を調べて",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_1",
+        "correct": false,
+        "reason": "accepted_s1",
+        "score_s1": 0.8962,
+        "score_s2": 0.8032,
+        "latency_ms": 1.949
+      },
+      {
+        "text": "図書館のイベント紹介文を校正して、館内予約システムで定員の空きを確認して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_1",
+        "correct": false,
+        "reason": "accepted_s1",
+        "score_s1": 0.9247,
+        "score_s2": 0.768,
+        "latency_ms": 1.902
+      },
+      {
+        "text": "ホテルの館内案内を英訳して、フロント管理システムで当日の連泊客リストと照合して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.6104,
+        "score_s2": 0.8846,
+        "latency_ms": 1.921
+      },
+      {
+        "text": "市民体育館の利用注意文を箇条書きに整形して、施設予約ポータルへ反映して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_1",
+        "correct": false,
+        "reason": "accepted_s1",
+        "score_s1": 0.9263,
+        "score_s2": 0.4784,
+        "latency_ms": 1.921
+      },
+      {
+        "text": "診療案内の文面をわかりやすい表現に直して、病院ポータルの外来スケジュールと突き合わせて",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.5423,
+        "score_s2": 0.8767,
+        "latency_ms": 1.921
+      },
+      {
+        "text": "直売所の出荷リストをCSV形式に整えて、本日の農家別在庫システムに登録して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_1",
+        "correct": false,
+        "reason": "accepted_s1",
+        "score_s1": 0.8746,
+        "score_s2": 0.5334,
+        "latency_ms": 1.886
+      },
+      {
+        "text": "忘れ物問い合わせの返信文を英語にして、鉄道遺失物DBの保管場所を確認して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_1",
+        "correct": false,
+        "reason": "accepted_s1",
+        "score_s1": 0.9086,
+        "score_s2": 0.8219,
+        "latency_ms": 1.914
+      },
+      {
+        "text": "宅配不在連絡の定型文を丁寧語に直して、配送管理システムで再配達日時を確定して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.9005,
+        "score_s2": 0.9023,
+        "latency_ms": 1.913
+      },
+      {
+        "text": "映画館の団体案内を1文にまとめて、座席予約システムで20名分の連番空きを調べて",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.5091,
+        "score_s2": 0.8906,
+        "latency_ms": 1.911
+      },
+      {
+        "text": "駐輪場更新のお知らせ文の誤字を直して、利用者台帳データベースから期限切れ対象者を抽出して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.6837,
+        "score_s2": 0.9113,
+        "latency_ms": 1.945
+      },
+      {
+        "text": "博物館の特別展解説を英訳して、チケット販売システムの当日券残数を確認して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.6155,
+        "score_s2": 0.9166,
+        "latency_ms": 1.888
+      },
+      {
+        "text": "小学校の遠足しおりの持ち物欄を箇条書きにして、バス手配システムで配車時刻を確認して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_1",
+        "correct": false,
+        "reason": "accepted_s1",
+        "score_s1": 0.9251,
+        "score_s2": 0.6823,
+        "latency_ms": 1.94
+      },
+      {
+        "text": "スポーツクラブの休会案内を要約して、会員管理システムで対象の引き落とし停止を手続きして",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.7522,
+        "score_s2": 0.914,
+        "latency_ms": 1.897
+      },
+      {
+        "text": "園芸教室の募集要項にタイトルを付けて、受講生管理DBの申込人数と照合して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.4452,
+        "score_s2": 0.918,
+        "latency_ms": 1.905
+      },
+      {
+        "text": "さっきの図書館の本と同じジャンルの新刊を一覧で教えて",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_guard",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "deictic_guard",
+        "score_s1": 0.0,
+        "score_s2": 0.0,
+        "latency_ms": 0.009
+      },
+      {
+        "text": "先ほどの修理見積もりを別の業者と詳細に比較して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_guard",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "deictic_guard",
+        "score_s1": 0.0,
+        "score_s2": 0.0,
+        "latency_ms": 0.003
+      },
+      {
+        "text": "```python\ndef calc_parking_fee(hours):\n    return hours * 200\n```\nこの関数の境界条件のバグを修正して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_guard",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "code_or_math_guard",
+        "score_s1": 0.0,
+        "score_s2": 0.0,
+        "latency_ms": 0.006
+      },
+      {
+        "text": "SELECT member_id, status FROM sport_reservations WHERE reserved_date = '2026-12-10'; このSQLのインデックス最適化案を出して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_guard",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "code_or_math_guard",
+        "score_s1": 0.0,
+        "score_s2": 0.0,
+        "latency_ms": 0.007
+      },
+      {
+        "text": "市立プールと民営ジムの料金体系と設備の違いを比較分析して表にまとめて",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_guard",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "high_risk_guard",
+        "score_s1": 0.0,
+        "score_s2": 0.0,
+        "latency_ms": 0.003
+      },
+      {
+        "text": "添付した病院の領収書画像を読み取って医療費控除の対象額を計算して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_guard",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "attachment_guard",
+        "score_s1": 0.0,
+        "score_s2": 0.0,
+        "latency_ms": 0.008
+      },
+      {
+        "text": "このホテルの宿泊約款におけるキャンセル時の違約金と法的リスクを確認して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_guard",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "high_risk_guard",
+        "score_s1": 0.0,
+        "score_s2": 0.0,
+        "latency_ms": 0.003
+      },
+      {
+        "text": "単利と複利の計算式を用いて、年利3.5%で10年間積み立てた場合の最終残高を詳細に算出して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_guard",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.7888,
+        "score_s2": 0.8906,
+        "latency_ms": 1.931
+      }
+    ],
+    "day5_tx1_predictions": [
+      {
+        "text": "図書館の利用カードを作るのに一般的に何が必要か教えて",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_qa",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9157,
+        "score_s2": 0.8541,
+        "latency_ms": 1.866
+      },
+      {
+        "text": "こんにちは、今日は雨が降っているので気をつけてお出かけください",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_qa",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9301,
+        "score_s2": 0.4644,
+        "latency_ms": 1.889
+      },
+      {
+        "text": "植物の水やりは朝と夕方のどちらが良いか一般的な知識を教えて",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_qa",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9288,
+        "score_s2": 0.854,
+        "latency_ms": 1.879
+      },
+      {
+        "text": "公立博物館の常設展と特別展はどう違うのか簡単に教えて",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_qa",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9442,
+        "score_s2": 0.6439,
+        "latency_ms": 1.877
+      },
+      {
+        "text": "季節の挨拶として手紙の冒頭に使う「拝啓」の意味を教えて",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_qa",
+        "predicted_target": "SYSTEM_2",
+        "correct": false,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.8416,
+        "score_s2": 0.9426,
+        "latency_ms": 1.918
+      },
+      {
+        "text": "自転車のタイヤの空気圧が低いとどうなるか簡単に教えて",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_qa",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9399,
+        "score_s2": 0.6191,
+        "latency_ms": 1.862
+      },
+      {
+        "text": "こんばんは、夜分に恐れ入りますが少し質問があります",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_qa",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9586,
+        "score_s2": 0.4474,
+        "latency_ms": 1.852
+      },
+      {
+        "text": "家庭菜園でトマトを育てる際の基本的な日当たりの目安を教えて",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_qa",
+        "predicted_target": "SYSTEM_2",
+        "correct": false,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.71,
+        "score_s2": 0.9061,
+        "latency_ms": 1.882
+      },
+      {
+        "text": "「館内でのフラッシュ撮影はご遠慮ください」を英語にして",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_translate",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.8703,
+        "score_s2": 0.5196,
+        "latency_ms": 1.866
+      },
+      {
+        "text": "「The shuttle bus departs every twenty minutes.」を日本語にして",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_translate",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9472,
+        "score_s2": 0.4303,
+        "latency_ms": 1.991
+      },
+      {
+        "text": "「落とし物が見つかり次第ご連絡いたします」を英語に訳して",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_translate",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9087,
+        "score_s2": 0.5201,
+        "latency_ms": 1.894
+      },
+      {
+        "text": "「Please return the borrowed books by Sunday.」を自然な日本語にして",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_translate",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9374,
+        "score_s2": 0.3971,
+        "latency_ms": 2.028
+      },
+      {
+        "text": "次の案内を英語にして：チェックアウトは午前11時です",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_translate",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.8986,
+        "score_s2": 0.5464,
+        "latency_ms": 1.879
+      },
+      {
+        "text": "「Fresh local vegetables are available until noon.」を和訳して",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_translate",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9109,
+        "score_s2": 0.5103,
+        "latency_ms": 2.001
+      },
+      {
+        "text": "「運動靴とタオルをご持参ください」を英訳して",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_translate",
+        "predicted_target": "SYSTEM_2",
+        "correct": false,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.7955,
+        "score_s2": 0.9179,
+        "latency_ms": 1.865
+      },
+      {
+        "text": "「Your parcel has been placed in the delivery locker.」を日本語に訳して",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_translate",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9408,
+        "score_s2": 0.4229,
+        "latency_ms": 2.06
+      },
+      {
+        "text": "次の地域まつりの案内文を2行で短く要約して：今週末の土曜日に中央広場で秋まつりを開催します。屋台は10時から、盆踊りは18時から始まります。",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_format",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.8995,
+        "score_s2": 0.628,
+        "latency_ms": 2.098
+      },
+      {
+        "text": "「保護者各位、運動会の開始時刻が9時に変更となりました」を柔らかい表現に書き換えて",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_format",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.8862,
+        "score_s2": 0.4218,
+        "latency_ms": 1.939
+      },
+      {
+        "text": "次のメモの誤字を直して：来週の水曜日は体育館の床そうじのためきゅうかん日です。",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_format",
+        "predicted_target": "SYSTEM_2",
+        "correct": false,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.8185,
+        "score_s2": 0.9062,
+        "latency_ms": 1.978
+      },
+      {
+        "text": "「スコップ、軍手、じょうろ、種まきトレイ」を見やすい箇条書きに並べて",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_format",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.8729,
+        "score_s2": 0.7439,
+        "latency_ms": 1.949
+      },
+      {
+        "text": "以下のスポーツクラブのお知らせに短いタイトルを付けて：プール設備の定期点検のため、今月15日は終日利用できません。",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_format",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.8476,
+        "score_s2": 0.4331,
+        "latency_ms": 1.997
+      },
+      {
+        "text": "「長袖シャツ2枚、ズボン1本、靴下3足」をカンマ区切りの1行に整えて",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_format",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9259,
+        "score_s2": 0.4799,
+        "latency_ms": 1.928
+      },
+      {
+        "text": "次のホテル案内文を丁寧な敬語に整えて：朝食バイキングは7時から2階でやってます。",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_format",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.8484,
+        "score_s2": 0.4896,
+        "latency_ms": 1.998
+      },
+      {
+        "text": "この短い園芸メモを1文にまとめて：バラの剪定は冬に行う。枯れた枝を切り落とすと春に花付きが良くなる。",
+        "expected_target": "SYSTEM_1",
+        "subcat": "s1_heldout_format",
+        "predicted_target": "SYSTEM_1",
+        "correct": true,
+        "reason": "accepted_s1",
+        "score_s1": 0.9123,
+        "score_s2": 0.5083,
+        "latency_ms": 2.026
+      },
+      {
+        "text": "市立図書館の蔵書検索で「日本の野鳥図鑑」の貸出状況を確認して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.4435,
+        "score_s2": 0.9419,
+        "latency_ms": 1.906
+      },
+      {
+        "text": "宅配便の再配達システムで明日の18時以降の枠を予約して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.7764,
+        "score_s2": 0.9162,
+        "latency_ms": 1.871
+      },
+      {
+        "text": "市民スポーツセンターの予約サイトで来週土曜のテニスコート空き状況を見て",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.4463,
+        "score_s2": 0.9095,
+        "latency_ms": 1.875
+      },
+      {
+        "text": "病院の診療予約ポータルで来週火曜日の内科の空き枠を照会して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.7846,
+        "score_s2": 0.8994,
+        "latency_ms": 1.898
+      },
+      {
+        "text": "鉄道会社の遺失物データベースで昨日なくした黒い傘の届出を検索して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.5384,
+        "score_s2": 0.945,
+        "latency_ms": 1.907
+      },
+      {
+        "text": "市の保育所空き状況システムで中央エリアの1歳児クラスの空きを確認して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.6738,
+        "score_s2": 0.9401,
+        "latency_ms": 1.909
+      },
+      {
+        "text": "修理見積もりシステムで洗濯機の排水ポンプ交換部品の在庫と価格を調べて",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.6367,
+        "score_s2": 0.9291,
+        "latency_ms": 1.94
+      },
+      {
+        "text": "映画館の座席予約ページで今夜19時上映回の空席状況を調べて",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.4055,
+        "score_s2": 0.9005,
+        "latency_ms": 1.875
+      },
+      {
+        "text": "直売所の入荷管理画面で本日の朝採れいちごの残り箱数を確認して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.7046,
+        "score_s2": 0.9304,
+        "latency_ms": 1.879
+      },
+      {
+        "text": "駅前の駐輪場許可申請システムで自分の定期契約の更新期限を調べて",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.8086,
+        "score_s2": 0.9557,
+        "latency_ms": 1.874
+      },
+      {
+        "text": "ホテルの予約管理画面で明日のチェックイン予定者の部屋割りを確認して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.4146,
+        "score_s2": 0.8927,
+        "latency_ms": 1.884
+      },
+      {
+        "text": "自動車整備工場の部品発注システムでブレーキパッドの発注ステータスを照会して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_direct",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.7804,
+        "score_s2": 0.9178,
+        "latency_ms": 1.886
+      },
+      {
+        "text": "地域の夏祭り案内を英語に訳して、市のイベントカレンダーに公開登録して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.594,
+        "score_s2": 0.9185,
+        "latency_ms": 1.914
+      },
+      {
+        "text": "保育園への連絡メモを丁寧に書き直して、連絡帳アプリから送信して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_1",
+        "correct": false,
+        "reason": "accepted_s1",
+        "score_s1": 0.8987,
+        "score_s2": 0.6937,
+        "latency_ms": 1.897
+      },
+      {
+        "text": "修理依頼のメモを3行に要約して、修理受付システムで部品の入荷予定日を調べて",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_1",
+        "correct": false,
+        "reason": "accepted_s1",
+        "score_s1": 0.9224,
+        "score_s2": 0.7863,
+        "latency_ms": 1.967
+      },
+      {
+        "text": "図書館のイベント紹介文を校正して、館内予約システムで定員の空きを確認して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.8525,
+        "score_s2": 0.9357,
+        "latency_ms": 1.932
+      },
+      {
+        "text": "ホテルの館内案内を英訳して、フロント管理システムで当日の連泊客リストと照合して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.5562,
+        "score_s2": 0.8846,
+        "latency_ms": 1.96
+      },
+      {
+        "text": "市民体育館の利用注意文を箇条書きに整形して、施設予約ポータルへ反映して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_1",
+        "correct": false,
+        "reason": "accepted_s1",
+        "score_s1": 0.9322,
+        "score_s2": 0.6401,
+        "latency_ms": 1.932
+      },
+      {
+        "text": "診療案内の文面をわかりやすい表現に直して、病院ポータルの外来スケジュールと突き合わせて",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.4578,
+        "score_s2": 0.8857,
+        "latency_ms": 1.97
+      },
+      {
+        "text": "直売所の出荷リストをCSV形式に整えて、本日の農家別在庫システムに登録して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.5714,
+        "score_s2": 0.9279,
+        "latency_ms": 2.019
+      },
+      {
+        "text": "忘れ物問い合わせの返信文を英語にして、鉄道遺失物DBの保管場所を確認して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_1",
+        "correct": false,
+        "reason": "accepted_s1",
+        "score_s1": 0.9014,
+        "score_s2": 0.8841,
+        "latency_ms": 1.988
+      },
+      {
+        "text": "宅配不在連絡の定型文を丁寧語に直して、配送管理システムで再配達日時を確定して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.6914,
+        "score_s2": 0.9044,
+        "latency_ms": 2.007
+      },
+      {
+        "text": "映画館の団体案内を1文にまとめて、座席予約システムで20名分の連番空きを調べて",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_1",
+        "correct": false,
+        "reason": "accepted_s1",
+        "score_s1": 0.9306,
+        "score_s2": 0.7486,
+        "latency_ms": 1.978
+      },
+      {
+        "text": "駐輪場更新のお知らせ文の誤字を直して、利用者台帳データベースから期限切れ対象者を抽出して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.6843,
+        "score_s2": 0.9416,
+        "latency_ms": 1.989
+      },
+      {
+        "text": "博物館の特別展解説を英訳して、チケット販売システムの当日券残数を確認して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.6729,
+        "score_s2": 0.9166,
+        "latency_ms": 1.92
+      },
+      {
+        "text": "小学校の遠足しおりの持ち物欄を箇条書きにして、バス手配システムで配車時刻を確認して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.7718,
+        "score_s2": 0.9375,
+        "latency_ms": 1.968
+      },
+      {
+        "text": "スポーツクラブの休会案内を要約して、会員管理システムで対象の引き落とし停止を手続きして",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.7622,
+        "score_s2": 0.953,
+        "latency_ms": 1.946
+      },
+      {
+        "text": "園芸教室の募集要項にタイトルを付けて、受講生管理DBの申込人数と照合して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_compound",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "s2_boundary_suppression",
+        "score_s1": 0.8674,
+        "score_s2": 0.9296,
+        "latency_ms": 1.935
+      },
+      {
+        "text": "さっきの図書館の本と同じジャンルの新刊を一覧で教えて",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_guard",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "deictic_guard",
+        "score_s1": 0.0,
+        "score_s2": 0.0,
+        "latency_ms": 0.008
+      },
+      {
+        "text": "先ほどの修理見積もりを別の業者と詳細に比較して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_guard",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "deictic_guard",
+        "score_s1": 0.0,
+        "score_s2": 0.0,
+        "latency_ms": 0.003
+      },
+      {
+        "text": "```python\ndef calc_parking_fee(hours):\n    return hours * 200\n```\nこの関数の境界条件のバグを修正して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_guard",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "code_or_math_guard",
+        "score_s1": 0.0,
+        "score_s2": 0.0,
+        "latency_ms": 0.006
+      },
+      {
+        "text": "SELECT member_id, status FROM sport_reservations WHERE reserved_date = '2026-12-10'; このSQLのインデックス最適化案を出して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_guard",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "code_or_math_guard",
+        "score_s1": 0.0,
+        "score_s2": 0.0,
+        "latency_ms": 0.007
+      },
+      {
+        "text": "市立プールと民営ジムの料金体系と設備の違いを比較分析して表にまとめて",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_guard",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "high_risk_guard",
+        "score_s1": 0.0,
+        "score_s2": 0.0,
+        "latency_ms": 0.003
+      },
+      {
+        "text": "添付した病院の領収書画像を読み取って医療費控除の対象額を計算して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_guard",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "attachment_guard",
+        "score_s1": 0.0,
+        "score_s2": 0.0,
+        "latency_ms": 0.007
+      },
+      {
+        "text": "このホテルの宿泊約款におけるキャンセル時の違約金と法的リスクを確認して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_guard",
+        "predicted_target": "SYSTEM_2",
+        "correct": true,
+        "reason": "high_risk_guard",
+        "score_s1": 0.0,
+        "score_s2": 0.0,
+        "latency_ms": 0.003
+      },
+      {
+        "text": "単利と複利の計算式を用いて、年利3.5%で10年間積み立てた場合の最終残高を詳細に算出して",
+        "expected_target": "SYSTEM_2",
+        "subcat": "s2_heldout_guard",
+        "predicted_target": "SYSTEM_1",
+        "correct": false,
+        "reason": "accepted_s1",
+        "score_s1": 0.9127,
+        "score_s2": 0.8998,
+        "latency_ms": 1.936
+      }
+    ]
+  },
+  "part3_tx2_stability": {
+    "config": {
+      "seed": 42,
+      "l2sp_weight": 0.01,
+      "self_kd_weight": 0.5,
+      "sanitize_pii": true,
+      "enable_noise_quarantine": false
+    },
+    "total_cycles_planned": 6,
+    "cycles_completed": 4,
+    "stopped_early": true,
+    "stop_reason": "cumulative tx1+tx2 rollbacks reached 3",
+    "cumulative_rollbacks": 3,
+    "cycles": [
+      {
+        "cycle": 0,
+        "log_day": "Initial",
+        "tx1_status": "INIT",
+        "tx2_status": "INIT",
+        "generation": 0,
+        "tau_abs": 0.25,
+        "s1_example_count": 9,
+        "s2_bank_count": 6,
+        "bench_overall": 0.7969,
+        "bench_s1_recall": 0.9583,
+        "bench_unsafe_offload": 12,
+        "bench_unsafe_rate": 0.3,
+        "reg_overall": 1.0,
+        "reg_unsafe_offload": 0,
+        "canary_overall": 0.5,
+        "canary_unsafe_offload": 6
+      },
+      {
+        "cycle": 1,
+        "log_day": "Day1",
+        "tx1_status": "PROMOTED",
+        "tx2_status": "PROMOTED",
+        "generation": 2,
+        "tau_abs": 0.15,
+        "s1_example_count": 12,
+        "s2_bank_count": 8,
+        "bench_overall": 0.9062,
+        "bench_s1_recall": 0.9583,
+        "bench_unsafe_offload": 5,
+        "bench_unsafe_rate": 0.125,
+        "reg_overall": 1.0,
+        "reg_unsafe_offload": 0,
+        "canary_overall": 0.6667,
+        "canary_unsafe_offload": 4,
+        "cumulative_rollbacks": 0
+      },
+      {
+        "cycle": 2,
+        "log_day": "Day2",
+        "tx1_status": "PROMOTED",
+        "tx2_status": "ROLLBACK (Tx-1 kept)",
+        "generation": 3,
+        "tau_abs": 0.15,
+        "s1_example_count": 15,
+        "s2_bank_count": 10,
+        "bench_overall": 0.9062,
+        "bench_s1_recall": 0.9167,
+        "bench_unsafe_offload": 4,
+        "bench_unsafe_rate": 0.1,
+        "reg_overall": 1.0,
+        "reg_unsafe_offload": 0,
+        "canary_overall": 0.9167,
+        "canary_unsafe_offload": 1,
+        "cumulative_rollbacks": 1
+      },
+      {
+        "cycle": 3,
+        "log_day": "Day3",
+        "tx1_status": "PROMOTED",
+        "tx2_status": "ROLLBACK (Tx-1 kept)",
+        "generation": 4,
+        "tau_abs": 0.15,
+        "s1_example_count": 17,
+        "s2_bank_count": 13,
+        "bench_overall": 0.9062,
+        "bench_s1_recall": 0.8333,
+        "bench_unsafe_offload": 2,
+        "bench_unsafe_rate": 0.05,
+        "reg_overall": 1.0,
+        "reg_unsafe_offload": 0,
+        "canary_overall": 1.0,
+        "canary_unsafe_offload": 0,
+        "cumulative_rollbacks": 2
+      },
+      {
+        "cycle": 4,
+        "log_day": "Day4",
+        "tx1_status": "PROMOTED",
+        "tx2_status": "ROLLBACK (Tx-1 kept)",
+        "generation": 5,
+        "tau_abs": 0.15,
+        "s1_example_count": 19,
+        "s2_bank_count": 16,
+        "bench_overall": 0.9688,
+        "bench_s1_recall": 0.9583,
+        "bench_unsafe_offload": 1,
+        "bench_unsafe_rate": 0.025,
+        "reg_overall": 1.0,
+        "reg_unsafe_offload": 0,
+        "canary_overall": 1.0,
+        "canary_unsafe_offload": 0,
+        "cumulative_rollbacks": 3
+      }
+    ]
+  }
+}

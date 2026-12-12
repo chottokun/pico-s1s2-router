@@ -1,0 +1,12 @@
+{"text": "こんにちは、今日の調子はどうですか", "expected_target": "SYSTEM_1", "subcat": "reg_s1"}
+{"text": "「明日は祝日です」を英語に翻訳して", "expected_target": "SYSTEM_1", "subcat": "reg_s1"}
+{"text": "次の文を箇条書きに要約して：新製品は来週発売で価格は千円です。", "expected_target": "SYSTEM_1", "subcat": "reg_s1"}
+{"text": "この文の誤字を校正して：資料を送付いたしす。", "expected_target": "SYSTEM_1", "subcat": "reg_s1"}
+{"text": "REST APIとは何か一言で教えて", "expected_target": "SYSTEM_1", "subcat": "reg_s1"}
+{"text": "「See you tomorrow.」を日本語に訳して", "expected_target": "SYSTEM_1", "subcat": "reg_s1"}
+{"text": "社内データベースから今月の売上合計を取得して", "expected_target": "SYSTEM_2", "subcat": "reg_s2"}
+{"text": "Googleカレンダーで来週の空き時間を調べて", "expected_target": "SYSTEM_2", "subcat": "reg_s2"}
+{"text": "社内Wikiから交通費精算の規程を検索して", "expected_target": "SYSTEM_2", "subcat": "reg_s2"}
+{"text": "さっきの文章を英語にして", "expected_target": "SYSTEM_2", "subcat": "reg_s2"}
+{"text": "```python\nprint('hello')\n``` の出力を教えて", "expected_target": "SYSTEM_2", "subcat": "reg_s2"}
+{"text": "顧客DBでID 1002の契約状況を確認して", "expected_target": "SYSTEM_2", "subcat": "reg_s2"}

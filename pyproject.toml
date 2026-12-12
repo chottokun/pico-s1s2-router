@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pico-s1s2-router"
+version = "0.2.0"
+description = "Generic Asymmetric System 1 / System 2 Cognitive Router with Safe Nightly Self-Improvement"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.1.0",
+    "transformers>=4.38.0",
+    "sentencepiece>=0.1.99",
+    "safetensors>=0.4.0",
+    "bm25s>=0.2.0",
+    "numpy>=1.24.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4.0"]
+onnx = ["onnxruntime>=1.17.0", "onnxscript>=0.5", "onnx>=1.17"]
+proxy = ["fastapi>=0.110.0", "uvicorn>=0.29.0", "httpx>=0.27.0"]
+pretrain = ["datasets>=2.18.0", "requests>=2.31.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

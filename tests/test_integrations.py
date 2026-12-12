@@ -1,0 +1,170 @@
+"""Unit tests for LiteLLM Proxy hook and OpenAI / llama.cpp compatible router proxy."""
+
+import asyncio
+import json
+from pathlib import Path
+
+from pico_s1s2_router import (
+    CodeOrMathGuard,
+    ContextPredicateGuard,
+    MaxCharLengthGuard,
+    PicoIntentConfig,
+    PicoIntentEmbedder,
+    PicoIntentModel,
+    RegexGuard,
+    System1System2Router,
+)
+from pico_s1s2_router.integrations import (
+    OpenAICompatRouterProxy,
+    PicoS1S2LiteLLMHook,
+    UpstreamEndpoint,
+)
+
+
+class _DummySP:
+    def encode(self, text: str):
+        return [(ord(c) % 250) + 3 for c in text] or [2]
+
+    def eos_id(self) -> int:
+        return 2
+
+
+def _make_router() -> System1System2Router:
+    cfg = PicoIntentConfig(
+        vocab_size=256,
+        projections=4,
+        hidden_size=16,
+        intermediate_size=32,
+        num_attention_heads=1,
+        num_hidden_layers=1,
+        embedding_size=64,
+    )
+    model = PicoIntentModel(cfg).eval()
+    emb = PicoIntentEmbedder(model=model, sp_processor=_DummySP(), maxlen=64, strip_spaces=True)
+    profiles = [
+        {
+            "profile_id": "simple_summary",
+            "description_ja": "短い文章を要約する",
+            "examples_ja": ["このメモを3行で要約して", "要点を箇条書きにして"],
+        }
+    ]
+    guards = [
+        MaxCharLengthGuard(max_chars=300),
+        RegexGuard("deictic", [r"(さっきの|これと同じ)"]),
+        CodeOrMathGuard(),
+        ContextPredicateGuard("tools_or_attach", lambda c: bool(c.get("has_tools") or c.get("has_attachments"))),
+    ]
+    return System1System2Router(
+        embedder=emb,
+        s1_profiles=profiles,
+        s2_boundary_examples=["社内データベースを検索して"],
+        guards=guards,
+        wb=0.50,
+        tau_abs=-1.0,
+        s2_margin=-1.0,
+    )
+
+
+def test_litellm_hook_routing_and_passthrough(tmp_path: Path):
+    router = _make_router()
+    log_path = tmp_path / "route_telemetry.jsonl"
+    hook = PicoS1S2LiteLLMHook(
+        router=router,
+        virtual_model="auto-s1s2",
+        s1_model="s1-local-fast",
+        s2_model="s2-frontier",
+        telemetry_jsonl=log_path,
+    )
+
+    # 1. Explicit model is untouched
+    explicit = {"model": "gpt-4o", "messages": [{"role": "user", "content": "このメモを3行で要約して"}]}
+    out_explicit = asyncio.run(hook.async_pre_call_hook(None, None, explicit, "completion"))
+    assert out_explicit["model"] == "gpt-4o"
+
+    # 2. Virtual model S1 query routes to s1-local-fast
+    s1_req = {"model": "auto-s1s2", "messages": [{"role": "user", "content": "このメモを3行で要約して"}]}
+    out_s1 = asyncio.run(hook.async_pre_call_hook(None, None, s1_req, "completion"))
+    assert out_s1["model"] == "s1-local-fast"
+
+    # 3. Tool-calling query escalates to s2-frontier via context guard
+    s2_req = {
+        "model": "auto-s1s2",
+        "messages": [{"role": "user", "content": "このメモを3行で要約して"}],
+        "tools": [{"type": "function", "function": {"name": "search_db"}}],
+    }
+    out_s2 = asyncio.run(hook.async_pre_call_hook(None, None, s2_req, "completion"))
+    assert out_s2["model"] == "s2-frontier"
+
+    # 4. Telemetry JSONL written cleanly
+    lines = [json.loads(l) for l in log_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    assert len(lines) == 2 and lines[0]["selected_model"] == "s1-local-fast" and lines[1]["selected_model"] == "s2-frontier"
+
+
+def test_openai_llamacpp_proxy_resolve_and_escalate():
+    router = _make_router()
+    s1 = UpstreamEndpoint(base_url="http://127.0.0.1:8081/v1", model="local-llama-cpp")
+    s2 = UpstreamEndpoint(base_url="https://api.example.com/v1", model="frontier-s2")
+    proxy = OpenAICompatRouterProxy(router=router, s1_upstream=s1, s2_upstream=s2)
+
+    # S1 -> llama-server
+    ep, fwd, dec = proxy.resolve_request(
+        {"model": "auto-s1s2", "messages": [{"role": "user", "content": "このメモを3行で要約して"}]}
+    )
+    assert ep.base_url == "http://127.0.0.1:8081/v1"
+    assert fwd["model"] == "local-llama-cpp"
+    assert dec.target == "SYSTEM_1"
+
+    # Code block -> S2 frontier
+    ep2, fwd2, dec2 = proxy.resolve_request(
+        {"model": "auto-s1s2", "messages": [{"role": "user", "content": "```python\nprint(1)\n```"}]}
+    )
+    assert ep2.base_url == "https://api.example.com/v1"
+    assert fwd2["model"] == "frontier-s2"
+    assert dec2.target == "SYSTEM_2" and dec2.reason == "code_or_math_guard"
+
+    # [ESCALATE] 2-stage fallback detection
+    assert proxy.should_escalate_response({"choices": [{"message": {"content": "[ESCALATE] 社内DB検索が必要"}}]}) is True
+    assert proxy.should_escalate_response({"choices": [{"message": {"content": "通常の回答です"}}]}) is False
+
+
+def test_litellm_hook_pii_sanitized_telemetry(tmp_path: Path):
+    router = _make_router()
+    log_path = tmp_path / "pii_telemetry.jsonl"
+    hook = PicoS1S2LiteLLMHook(
+        router=router,
+        virtual_model="auto-s1s2",
+        s1_model="s1-local-fast",
+        s2_model="s2-frontier",
+        telemetry_jsonl=log_path,
+        sanitize_telemetry=True,
+    )
+    req = {
+        "model": "auto-s1s2",
+        "messages": [{"role": "user", "content": "EMP-12345のtanaka@example.comと03-1234-5678を要約して"}],
+    }
+    asyncio.run(hook.async_pre_call_hook(None, None, req, "completion"))
+    rec = json.loads(log_path.read_text(encoding="utf-8").strip())
+    assert "tanaka@example.com" not in rec["text"]
+    assert "03-1234-5678" not in rec["text"]
+    assert "EMP-12345" not in rec["text"]
+    assert "<EMAIL>" in rec["text"] and "<PHONE>" in rec["text"] and "<ID>" in rec["text"]
+
+
+def test_openai_proxy_max_s1_turns_escalation():
+    router = _make_router()
+    s1 = UpstreamEndpoint(base_url="http://127.0.0.1:8081/v1", model="local-llama-cpp")
+    s2 = UpstreamEndpoint(base_url="https://api.example.com/v1", model="frontier-s2")
+    proxy = OpenAICompatRouterProxy(router=router, s1_upstream=s1, s2_upstream=s2, max_s1_turns=2)
+    ep, fwd, dec = proxy.resolve_request(
+        {
+            "model": "auto-s1s2",
+            "messages": [
+                {"role": "user", "content": "こんにちは"},
+                {"role": "assistant", "content": "こんにちは"},
+                {"role": "user", "content": "このメモを3行で要約して"},
+            ],
+        }
+    )
+    assert ep.base_url == "https://api.example.com/v1"
+    assert fwd["model"] == "frontier-s2"
+    assert dec.target == "SYSTEM_2" and dec.reason == "max_s1_turns_exceeded"

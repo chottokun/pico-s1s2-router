@@ -1,0 +1,117 @@
+{
+  "schema": "pico-s1s2-router/v1",
+  "generation": 2,
+  "is_adapter": false,
+  "model_config": {
+    "transformers_version": "5.24.1",
+    "architectures": null,
+    "output_hidden_states": false,
+    "return_dict": true,
+    "dtype": null,
+    "chunk_size_feed_forward": 0,
+    "is_encoder_decoder": false,
+    "id2label": {
+      "0": "LABEL_0",
+      "1": "LABEL_1"
+    },
+    "label2id": {
+      "LABEL_0": 0,
+      "LABEL_1": 1
+    },
+    "problem_type": null,
+    "_name_or_path": "",
+    "vocab_size": 3072,
+    "projections": 10,
+    "hidden_size": 32,
+    "intermediate_size": 64,
+    "num_attention_heads": 1,
+    "num_hidden_layers": 2,
+    "embedding_size": 1024,
+    "pad_token_id": 0,
+    "model_type": "atto",
+    "output_attentions": false
+  },
+  "router_params": {
+    "wb": 0.5,
+    "tau_abs": 0.15,
+    "s2_margin": 0.0,
+    "strip_spaces": true,
+    "guards": [
+      {
+        "type": "max_char_length",
+        "name": "max_length_guard",
+        "max_chars": 600
+      },
+      {
+        "type": "regex",
+        "name": "deictic_guard",
+        "patterns": [
+          "(さっきの|先ほどの|これと同じ|それと同じ|あれを)"
+        ]
+      },
+      {
+        "type": "regex",
+        "name": "high_risk_guard",
+        "patterns": [
+          "(法的リスク|違約金|比較分析して表に|詳細に比較)"
+        ]
+      },
+      {
+        "type": "code_or_math",
+        "name": "code_or_math_guard"
+      }
+    ]
+  },
+  "s1_profiles": [
+    {
+      "profile_id": "chitchat_qa",
+      "description_ja": "一般的な挨拶や雑談、基礎的な用語の意味に簡潔に答える",
+      "examples_ja": [
+        "こんにちは、よろしくお願いいたします",
+        "DNSとは何か簡単に説明して",
+        "お疲れ様です、今日も頑張りましょう"
+      ]
+    },
+    {
+      "profile_id": "simple_translate",
+      "description_ja": "短い日本語や英語の文章をそのまま翻訳する",
+      "examples_ja": [
+        "「本日の会議は15時からです」を英語に翻訳して",
+        "「Thank you very much for your help.」を日本語に訳して",
+        "次の文をビジネス英語にして：来週お伺いします",
+        "「Hello, nice to meet you.」を自然な日本語にして",
+        "次の日本語を英語にして：よろしくお願いします",
+        "「I will send it tomorrow.」を和訳して"
+      ]
+    },
+    {
+      "profile_id": "simple_summary_format",
+      "description_ja": "与えられた短いテキストの要約、校正、箇条書き整形を行う",
+      "examples_ja": [
+        "この短いメモを3行で要約して",
+        "次の文章の誤字脱字を校正して",
+        "以下の項目を箇条書きに整形して",
+        "CSVの1行に変換して：佐藤、開発部、大阪",
+        "この短い文にタイトルを1つ付けて",
+        "文末を少し柔らかいトーンに直して",
+        "この短いニュース記事を1文で要約して"
+      ]
+    }
+  ],
+  "s2_boundary_examples": [
+    "社内の就業規則を検索して有給休暇の日数を教えて",
+    "財務DBから昨年度の四半期決算データを取得して",
+    "CRMで顧客の過去の対応履歴を調べて",
+    "Slackの営業チャンネルの最新ログを確認して",
+    "この文章を翻訳して、社内の規定に違反しないか確認して",
+    "このメモを要約して、データベースの数値と照合して",
+    "この議事録を要約して、昨日の売上実績と突き合わせて",
+    "メモをまとめて、そのまま関係者のカレンダー空き状況を確認して",
+    "挨拶文を英訳して、顧客DBの担当者に送信して",
+    "用語を解説しつつ、社内設計書の最新値も検索して",
+    "この報告を1行で要約して、Slackの指定チャンネルに投稿して",
+    "承認依頼文を英訳して、ワークフローAPIで起票して",
+    "在庫数をシステムで確認して、誤字を直して",
+    "本日の全売上をDBから集計して表に整形して"
+  ]
+}

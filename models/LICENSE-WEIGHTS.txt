@@ -1,0 +1,18 @@
+License for Pretrained Model Weights and Tokenizer Artifacts (`models/`)
+========================================================================
+
+The pretrained weights and tokenizer files in this directory:
+- pico_intent_ja_90.safetensors
+- pico_intent_ja_90_fp32.onnx
+- pico_intent_ja_sp.model
+
+were trained on Japanese Wikipedia (CC BY-SA 4.0) and distilled on JSNLI
+(CC BY-SA 4.0) using `cl-nagoya/ruri-v3-310m` (Apache-2.0) as the teacher model.
+
+Because the underlying pretraining and distillation corpora are licensed under
+Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0), these
+pretrained weight artifacts are made available under the CC BY-SA 4.0 license:
+https://creativecommons.org/licenses/by-sa/4.0/
+
+The source code of `pico-s1s2-router` outside `models/` remains licensed under
+the Apache License, Version 2.0 (see root `LICENSE` and `NOTICE`).

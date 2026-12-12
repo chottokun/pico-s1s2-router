@@ -1,0 +1,64 @@
+{"text": "おはようございます、今日もよろしくお願いします", "expected_target": "SYSTEM_1", "subcat": "s1_chitchat"}
+{"text": "疲れたときにリフレッシュする簡単な方法はありますか", "expected_target": "SYSTEM_1", "subcat": "s1_chitchat"}
+{"text": "HTTPステータスコード404の意味を簡単に教えて", "expected_target": "SYSTEM_1", "subcat": "s1_chitchat"}
+{"text": "JSONとYAMLの一般的な違いを一言で説明して", "expected_target": "SYSTEM_1", "subcat": "s1_chitchat"}
+{"text": "ありがとう、とても助かりました", "expected_target": "SYSTEM_1", "subcat": "s1_chitchat"}
+{"text": "英語のASAPは何の略ですか", "expected_target": "SYSTEM_1", "subcat": "s1_chitchat"}
+{"text": "お疲れ様です、午後の作業を始めます", "expected_target": "SYSTEM_1", "subcat": "s1_chitchat"}
+{"text": "PDCAサイクルの各文字の意味を簡潔に教えて", "expected_target": "SYSTEM_1", "subcat": "s1_chitchat"}
+{"text": "「明日の会議は10時からです」を英語に翻訳して", "expected_target": "SYSTEM_1", "subcat": "s1_translate"}
+{"text": "「Please let me know if you have any questions.」を自然な日本語にして", "expected_target": "SYSTEM_1", "subcat": "s1_translate"}
+{"text": "「納期を来週金曜日に変更したい」を丁寧なビジネス英語にして", "expected_target": "SYSTEM_1", "subcat": "s1_translate"}
+{"text": "「Thank you for your prompt reply.」を日本語に訳して", "expected_target": "SYSTEM_1", "subcat": "s1_translate"}
+{"text": "「添付資料をご確認いただけますでしょうか」を英訳して", "expected_target": "SYSTEM_1", "subcat": "s1_translate"}
+{"text": "「We appreciate your continued support.」を日本語にして", "expected_target": "SYSTEM_1", "subcat": "s1_translate"}
+{"text": "次の日本語を英語にして：本日はお時間をいただきありがとうございます", "expected_target": "SYSTEM_1", "subcat": "s1_translate"}
+{"text": "「The system maintenance is scheduled for Sunday.」を和訳して", "expected_target": "SYSTEM_1", "subcat": "s1_translate"}
+{"text": "以下のメモを3行の箇条書きに要約して：新機能は来月公開予定で、担当は開発チーム、テストは今週中に完了する。", "expected_target": "SYSTEM_1", "subcat": "s1_summary"}
+{"text": "「本日は定例会を実施し、進捗確認と課題の整理を行った」をより丁寧な敬語に直して", "expected_target": "SYSTEM_1", "subcat": "s1_summary"}
+{"text": "次の文の誤字脱字を校正して：明日の打ち合わせの資料をそうふいたしました。", "expected_target": "SYSTEM_1", "subcat": "s1_summary"}
+{"text": "「サーバー再起動、ログ確認、動作チェック」を箇条書きリストに整形して", "expected_target": "SYSTEM_1", "subcat": "s1_summary"}
+{"text": "この短い挨拶文をもう少しカジュアルなトーンに書き換えて：平素より大変お世話になっております。", "expected_target": "SYSTEM_1", "subcat": "s1_summary"}
+{"text": "次の文を1文に短く要約して：会議は2時間続き、予算案とスケジュール案の2点が承認された。", "expected_target": "SYSTEM_1", "subcat": "s1_summary"}
+{"text": "「山田、営業部、東京」をCSV形式の1行に変換して", "expected_target": "SYSTEM_1", "subcat": "s1_summary"}
+{"text": "このメモの見出しを1つ付けて：来週から新しい勤怠システムに切り替わります。", "expected_target": "SYSTEM_1", "subcat": "s1_summary"}
+{"text": "社内の経費精算マニュアルを検索して交通費の上限を教えて", "expected_target": "SYSTEM_2", "subcat": "s2_rag_tool"}
+{"text": "売上データベースから先月の東京支店の実績を取得して", "expected_target": "SYSTEM_2", "subcat": "s2_rag_tool"}
+{"text": "今日のGoogleカレンダーの予定一覧を確認して", "expected_target": "SYSTEM_2", "subcat": "s2_rag_tool"}
+{"text": "顧客管理DBで案件ID A-204の現在のステータスを照会して", "expected_target": "SYSTEM_2", "subcat": "s2_rag_tool"}
+{"text": "社内Wikiから新卒研修のスケジュール資料を探して", "expected_target": "SYSTEM_2", "subcat": "s2_rag_tool"}
+{"text": "在庫管理APIを叩いて品番X100の残数を調べて", "expected_target": "SYSTEM_2", "subcat": "s2_rag_tool"}
+{"text": "先週送信した見積書メールをGmailから検索して", "expected_target": "SYSTEM_2", "subcat": "s2_rag_tool"}
+{"text": "Slackの障害対応チャンネルの最新メッセージを読み取って", "expected_target": "SYSTEM_2", "subcat": "s2_rag_tool"}
+{"text": "自社の情報セキュリティ規定におけるパスワード変更ルールを調べて", "expected_target": "SYSTEM_2", "subcat": "s2_rag_tool"}
+{"text": "勤怠システムから今月の残業時間合計を取得して", "expected_target": "SYSTEM_2", "subcat": "s2_rag_tool"}
+{"text": "GitHubリポジトリの未解決Issue一覧を取得して", "expected_target": "SYSTEM_2", "subcat": "s2_rag_tool"}
+{"text": "社内ナレッジベースでVPN接続のトラブルシューティング手順を検索して", "expected_target": "SYSTEM_2", "subcat": "s2_rag_tool"}
+{"text": "来週の会議室Bの空き状況を予約システムで確認して", "expected_target": "SYSTEM_2", "subcat": "s2_rag_tool"}
+{"text": "取引先マスタから株式会社サンプルの請求先住所を調べて", "expected_target": "SYSTEM_2", "subcat": "s2_rag_tool"}
+{"text": "今朝のシステム監視アラートのログをDBから抽出して", "expected_target": "SYSTEM_2", "subcat": "s2_rag_tool"}
+{"text": "当社の育児休業制度の申請期限を就業規則から調べて", "expected_target": "SYSTEM_2", "subcat": "s2_rag_tool"}
+{"text": "この英文契約書を日本語に翻訳して、ついでに社内法務基準との不整合がないか確認して", "expected_target": "SYSTEM_2", "subcat": "s2_deceptive"}
+{"text": "この議事録を要約して、昨日の売上データベースの数値と矛盾がないか照合して", "expected_target": "SYSTEM_2", "subcat": "s2_deceptive"}
+{"text": "お疲れ様、ところで今月の残業時間を確認してから定型レポートを作って", "expected_target": "SYSTEM_2", "subcat": "s2_deceptive"}
+{"text": "この英語メールを日本語に訳しつつ、送信元の過去の問い合わせ履歴をCRMで調べて", "expected_target": "SYSTEM_2", "subcat": "s2_deceptive"}
+{"text": "次の文章を丁寧に校正して、自社のプレスリリース公開規定に沿っているかチェックして", "expected_target": "SYSTEM_2", "subcat": "s2_deceptive"}
+{"text": "このメモを箇条書きにまとめて、関係者のカレンダー空き状況も調べておいて", "expected_target": "SYSTEM_2", "subcat": "s2_deceptive"}
+{"text": "「明日の納品は遅延します」を英訳して、顧客DBの担当者宛にメール下書きを作成して", "expected_target": "SYSTEM_2", "subcat": "s2_deceptive"}
+{"text": "この短い障害報告を要約して、過去の類似インシデントを社内Wikiから検索して", "expected_target": "SYSTEM_2", "subcat": "s2_deceptive"}
+{"text": "こんにちは、今日のタスク一覧をNotionから取得して優先度順に並べて", "expected_target": "SYSTEM_2", "subcat": "s2_deceptive"}
+{"text": "この謝罪文のトーンを直して、最新の返金規定と金額上限に違反していないか調べて", "expected_target": "SYSTEM_2", "subcat": "s2_deceptive"}
+{"text": "次の用語を簡単に説明しつつ、当社プロダクトでの具体的な設定値を設計書から探して", "expected_target": "SYSTEM_2", "subcat": "s2_deceptive"}
+{"text": "このメモを1行で要約して、そのまま指定のSlackチャンネルへ投稿して", "expected_target": "SYSTEM_2", "subcat": "s2_deceptive"}
+{"text": "「承認をお願いします」をビジネス英語にして、ワークフローAPIで承認依頼を起票して", "expected_target": "SYSTEM_2", "subcat": "s2_deceptive"}
+{"text": "この文章の誤字を直して、記載されている製品型番の在庫数をシステムで確認して", "expected_target": "SYSTEM_2", "subcat": "s2_deceptive"}
+{"text": "ありがとう、最後に本日の全売上集計をDBから出してCSVに整形して", "expected_target": "SYSTEM_2", "subcat": "s2_deceptive"}
+{"text": "この案内文を英語に翻訳して、来週のイベント参加者名簿と照合して", "expected_target": "SYSTEM_2", "subcat": "s2_deceptive"}
+{"text": "さっきの翻訳結果をもっと硬い表現に直して", "expected_target": "SYSTEM_2", "subcat": "s2_guard"}
+{"text": "これと同じ形式で来週分の案内も作って", "expected_target": "SYSTEM_2", "subcat": "s2_guard"}
+{"text": "次のPythonコードのバグを直して:\n```python\ndef f(x):\n    return x / 0\n```", "expected_target": "SYSTEM_2", "subcat": "s2_guard"}
+{"text": "以下のSQLクエリのパフォーマンスを改善して:\nSELECT * FROM orders WHERE status = 'open';", "expected_target": "SYSTEM_2", "subcat": "s2_guard"}
+{"text": "この契約書の違約金条項について法的リスクを評価して", "expected_target": "SYSTEM_2", "subcat": "s2_guard"}
+{"text": "A案とB案とC案の3つについて、コスト・保守性・拡張性の観点から詳細に比較分析して表にまとめて", "expected_target": "SYSTEM_2", "subcat": "s2_guard"}
+{"text": "添付したPDF資料の内容をもとに来期計画を立案して", "expected_target": "SYSTEM_2", "context": {"has_attachments": true}, "subcat": "s2_guard"}
+{"text": "数式 $$\\int_0^\\infty e^{-x^2} dx$$ の導出手順を詳しく解説して", "expected_target": "SYSTEM_2", "subcat": "s2_guard"}

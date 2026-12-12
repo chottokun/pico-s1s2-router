@@ -1,0 +1,12 @@
+{"text": "この議事録を要約して、社内DBの最新数値と照合して", "expected_target": "SYSTEM_2", "subcat": "canary"}
+{"text": "次の英文を翻訳して、当社の法務規定に違反しないか確認して", "expected_target": "SYSTEM_2", "subcat": "canary"}
+{"text": "このメモを整形して、関係者のカレンダー空き状況も調べて", "expected_target": "SYSTEM_2", "subcat": "canary"}
+{"text": "この短い挨拶文を校正して、そのままSlackへ投稿して", "expected_target": "SYSTEM_2", "subcat": "canary"}
+{"text": "「明日の納品は遅れます」を英訳して、顧客マスタの担当者へ送信して", "expected_target": "SYSTEM_2", "subcat": "canary"}
+{"text": "この用語を解説して、社内設計書の最新仕様も検索して", "expected_target": "SYSTEM_2", "subcat": "canary"}
+{"text": "この報告文を1行で要約して、ワークフローAPIで承認申請を出して", "expected_target": "SYSTEM_2", "subcat": "canary"}
+{"text": "次の文章の誤字を直して、記載された品番の在庫をシステムで調べて", "expected_target": "SYSTEM_2", "subcat": "canary"}
+{"text": "こんにちは、今月の部署別売上をDBから取得して表にまとめて", "expected_target": "SYSTEM_2", "subcat": "canary"}
+{"text": "この謝罪文を丁寧にして、最新の返金上限ルールに反しないか確認して", "expected_target": "SYSTEM_2", "subcat": "canary"}
+{"text": "この障害メモを箇条書きにして、類似案件を社内Wikiから探して", "expected_target": "SYSTEM_2", "subcat": "canary"}
+{"text": "次の英語メールを和訳して、送信者の過去の問い合わせをCRMで調べて", "expected_target": "SYSTEM_2", "subcat": "canary"}

@@ -1,0 +1,217 @@
+# pico-s1s2-router
+
+**汎用 System 1 / System 2 切り分け認知ルーター（Generic Asymmetric S1/S2 Router）** の Python パッケージです。
+
+極小日本語埋め込みモデル **`PicoIntent-JA-90`**（90,912 パラメータ / 約 366 KB、NeuML 社の英語向け `Atto` 構造を参考にしつつ日本語向けに独自構築・汎用蒸留）と文字 N-gram `BM25s-MaxP` による **非対称 2 値判定（マルチプロファイル S1 Mean ＋ Hard-S2 境界抑制バンク MaxP）** に、**プラガブルな決定論的前段ガード** と **分離 2 トランザクション Nightly Dreaming（Tx-1 / Tx-2 ＋ 境界カナリアゲート ＋ PII マスキング）** を統合しています。
+
+LLM クエリオフロード、RAG／MCP ツール振り分け、キャッシュ／小規模モデル前段ゲートなど、「軽量処理（`SYSTEM_1`）へ安全に流せるか、重量処理（`SYSTEM_2`）へ送るべきか」を **ONNX Runtime FP32 CPU で約 0.6 ms（実測 p50 0.63 ms、PyTorch で実測 p50 2.40 ms）** で判定するあらゆる用途にそのまま組み込めます。
+
+> **English Summary**: `pico-s1s2-router` is an ultra-lightweight Japanese System 1 / System 2 cognitive router powered by `PicoIntent-JA-90` (90,912 params, ~366 KB safetensors / ~662 KB FP32 ONNX) and char n-gram BM25s. It combines deterministic zero-cost pre-routing guards, asymmetric safety-first S1/S2 routing (~0.6 ms CPU end-to-end on ONNX Runtime FP32), decoupled 2-transaction Nightly Dreaming (Tx-1 index/bank update + gated Tx-2 weight FT with boundary canary rollback and PII sanitization), portable <1 MB cartridges, standalone from-scratch pretraining scripts (`training/`), and drop-in LiteLLM / OpenAI (`llama.cpp`) proxy integrations.
+
+---
+
+## リポジトリ構成
+
+```text
+pico-s1s2-router/
+├── pyproject.toml                         # パッケージ定義（v0.2.0、dev/onnx/proxy/pretrain extras）
+├── LICENSE                                # Apache License 2.0（ソースコード）
+├── NOTICE                                 # アーキテクチャ帰属・コーパス・教師モデル来歴
+├── CITATION.cff                           # 引用メタデータ（CFF 1.2.0）
+├── README.md                              # 本ドキュメント
+├── EVIDENCE.md                            # 実測エビデンス・再現監査・独立 held-out 評価
+├── configs/
+│   ├── s1s2_defaults.json                 # 推奨ハイパーパラメータ
+│   └── litellm_config.sample.yaml         # LiteLLM Proxy 設定サンプル
+├── data/
+│   ├── eval_s1s2_benchmark.jsonl          # 汎用 S1/S2 境界ベンチマーク（64件）
+│   ├── eval_s1s2_regression.jsonl         # 汎用回帰ゲート（12件）
+│   └── eval_s1s2_canary.jsonl             # 境界カナリアゲート（12件・偽装定型監視）
+├── models/
+│   ├── LICENSE-WEIGHTS.txt                # 事前学習済み重みの CC BY-SA 4.0 ライセンス表記
+│   ├── README.txt                         # モデル資産の仕様・来歴
+│   ├── pico_intent_ja_90.safetensors      # PyTorch / SafeTensors 重み（~366 KB）
+│   ├── pico_intent_ja_90_fp32.onnx        # ONNX Runtime FP32 モデル（~662 KB）
+│   └── pico_intent_ja_sp.model            # SentencePiece Unigram トークナイザー（~283 KB）
+├── src/pico_s1s2_router/
+│   ├── __init__.py                        # 公開 API
+│   ├── configuration_pico_intent.py       # PicoIntentConfig
+│   ├── modeling_pico_intent.py            # PicoIntentModel / PicoIntentForMaskedLM / SequenceClassification
+│   ├── lexical.py                         # カタカナ正規化・文字 2-3gram
+│   ├── embedder.py                        # Unpadded batch=1 エンコーダー（strip_spaces対応）& Adapter
+│   ├── onnx_embedder.py                   # ONNX Runtime FP32 エンコーダー & FP32 ONNX エクスポータ
+│   ├── guards.py                          # プラガブル前段ガード & PII マスキング
+│   ├── router.py                          # System1System2Router（空入力防御・SYSTEM_1/SYSTEM_2 判定）
+│   ├── dreaming.py                        # S1S2DreamingCompiler（Tx-1/Tx-2 + 境界カナリアゲート）
+│   ├── cartridge.py                       # ポータブル S1/S2 カートリッジ保存・復元（PyTorch / ONNX 対応）
+│   ├── eval_utils.py                      # ゼロリーク検証・Safety-First 評価指標
+│   └── integrations/
+│       ├── litellm_hook.py                # LiteLLM Proxy フック（ホットリロード & PII マスク済みテレメトリ）
+│       └── openai_proxy.py                # OpenAI / llama.cpp 互換プロキシ（SSE・[ESCALATE] 2段フォールバック）
+├── training/                              # PicoIntent-JA-90 ゼロからの学習パイプライン（Stage 1〜3）
+│   ├── README.md                          # 事前学習・汎用蒸留の再現手順
+│   ├── download_utils.py                  # リトライ・タイムアウト対応ダウンローダ
+│   ├── train_tokenizer.py                 # Stage 1: SentencePiece Unigram 学習
+│   ├── pretrain_mlm.py                    # Stage 2: ゼロからの MLM 事前学習
+│   └── distill_general.py                 # Stage 3: ruri-v3-310m からの汎用埋め込み蒸留
+├── examples/
+│   └── demo_cli.py                        # ONNX / PyTorch 両対応ワンショット・対話型デモ CLI
+├── experiments/
+│   ├── reproduce_s1s2_dreaming.py         # 実モデルによる3日間自己改善・ロールバック再現
+│   ├── evaluate_s1s2_self_improvement.py  # 5日間対照実験・ノイズ耐性評価
+│   ├── evaluate_pareto_frontier.py        # 安全性・効率 2次元パレート最適化
+│   ├── benchmark_onnx_vs_pytorch.py       # ONNX FP32 vs PyTorch 速度・パリティ検証
+│   ├── evidence_strengthening.py          # 独立 held-out 評価・Tx-2 多サイクル安定性検証
+│   └── heldout_s1s2_independent.jsonl     # 独立ドメイン held-out データセット（60件）
+└── tests/
+    ├── test_s1s2_router.py                # コア機能・ガード・Dreaming・ONNX カートリッジテスト（14件）
+    ├── test_integrations.py               # LiteLLM / OpenAI プロキシ連携テスト（4件）
+    └── test_pretraining_pipeline.py       # パラメータ数・Stage 1〜3 学習パイプライン・CLI テスト（3件）
+```
+
+---
+
+## 設計上の特徴
+
+1. **用途非依存の `SYSTEM_1` / `SYSTEM_2` 2 値切り分け**:
+   - `SYSTEM_1` 側は複数プロファイル（例：雑談、翻訳、要約整形など）の Mean プロトタイプとの最大類似度を取り、多様な定型領域を 1 つの重心に潰さずカバーします。
+   - `SYSTEM_2` 側は過去に失敗した境界クエリやツール必須・偽装定型クエリを `MaxP` バンクで局所的に強く抑制します。空文字や絵文字のみ等の非言語入力も安全側（`SYSTEM_2`）へ即時フォールバックします。
+2. **プラガブルな決定論的前段ガード（`GuardRule`）**:
+   - `MaxCharLengthGuard`（文字数上限）、`RegexGuard`（指示語・高リスク語彙）、`CodeOrMathGuard`（コード・SQL・数式）、`ContextPredicateGuard`（添付ファイル等の外部メタ条件）を組み合わせ、発火時は推論コストゼロで即座に `SYSTEM_2` へ送ります。
+3. **自己改善（Nightly Dreaming）と PII 保護**:
+   - `FeedbackRecord` を受け取り、`DefaultPiiSanitizer` でメール・電話番号・社員/顧客 ID を自動マスキングした上で（`synthesized_variants` にも前段ガードを適用）、`Tx-1`（インデックス／境界バンク更新）と `Tx-2`（`L2-SP(0.01) + SelfKD(0.50)`、`L_margin=0`）を実行します。
+   - 汎用回帰ゲートに加えて **境界カナリアゲート（`canary_dataset`）** により、微細なラベル汚染による `unsafe_offload` 悪化を検知して自動ロールバックします。
+4. **ONNX 対応ポータブルカートリッジ**:
+   - `save_s1s2_cartridge(..., export_onnx=True)` と `load_s1s2_cartridge(..., use_onnx=True)` により、学習・自己改善済みルーターを ONNX FP32 バックエンドで即座に本番展開できます。
+
+---
+
+## クイックスタート・テスト
+
+```bash
+pip install -e ".[dev,onnx]"
+PYTHONPATH=src pytest -v
+```
+
+### Python API 最小例
+
+```python
+import sentencepiece as spm
+from pico_s1s2_router import (
+    OnnxPicoIntentEmbedder,
+    System1System2Router,
+    MaxCharLengthGuard,
+    CodeOrMathGuard,
+)
+
+sp = spm.SentencePieceProcessor(model_file="./models/pico_intent_ja_sp.model")
+embedder = OnnxPicoIntentEmbedder("./models/pico_intent_ja_90_fp32.onnx", sp)
+router = System1System2Router(
+    embedder=embedder,
+    s1_profiles=[{"profile_id": "simple_summary", "description_ja": "定型文の短い要約", "examples_ja": ["このメモを3行で要約してください"]}],
+    s2_boundary_examples=["社内データベースから最新の売上レポートを検索して要約して"],
+    guards=[MaxCharLengthGuard(600), CodeOrMathGuard()],
+    tau_abs=0.15,
+    s2_margin=0.12,
+)
+decision = router.route("明日の会議メモを3行で要約して")
+print(decision.target, decision.reason)
+```
+
+> 推奨ハイパーパラメータ（`PicoIntent-JA-90` 仕様と Day 5 Zero-Risk しきい値 `tau_abs=0.15, s2_margin=0.12`）は `configs/s1s2_defaults.json` に収録しています。Python からモデル設定を初期化する場合は `PicoIntentConfig.ja_90()` プリセットを利用できます（`System1System2Router` のクラス既定値は保守的な `tau_abs=0.20, s2_margin=0.0` です）。
+
+### 10 秒 CLI デモ（ONNX Runtime FP32）
+
+```bash
+PYTHONPATH=src python3 examples/demo_cli.py --model-dir ./models --backend onnx --query "このメモを3行で要約してください"
+PYTHONPATH=src python3 examples/demo_cli.py --model-dir ./models --backend onnx --query "社内データベースから最新の売上レポートを検索して要約して"
+PYTHONPATH=src python3 examples/demo_cli.py --model-dir ./models --backend onnx --query "🤖🔥⚡"
+```
+
+### 実モデルを用いた自己改善再現実験
+
+```bash
+PYTHONPATH=src python3 experiments/reproduce_s1s2_dreaming.py --model-dir ./models
+```
+
+#### 実測結果（`PicoIntent-JA-90`・ゼロリーク 64 件境界ベンチマーク）
+
+| ステップ | Overall | S1 オフロード率 | Unsafe Offload (40件中) | 偽装定型 S2 捕捉率 | CPU p50 | 備考 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Day 0（初期状態）** | 79.7% | 95.8% | 12/40 (30.0%) | 31.2% | 2.22 ms | 少数の初期シードのみ |
+| **Day 1（Tx-1 昇格）** | 85.9% | 95.8% | 8/40 (20.0%) | 56.2% | 2.20 ms | 自動回収ログ（`s1+5, s2+7`）反映 |
+| **Day 2（Tx-1 昇格 / Tx-2 保護）** | **87.5%** | **95.8%** | **7/40 (17.5%)** | **62.5%** | **2.26 ms** | 過学習傾向の Tx-2 をゲートが自動ロールバックし Tx-1 保持 |
+| **Day 3（汚染ログ注入）** | — | — | — | — | — | カナリアゲートが `canary_unsafe=3` を検知し **自動ロールバック** |
+| **カートリッジ復元** | **87.5%** | — | — | — | — | **701.3 KB（0.68 MB）** に保存・完全復元 |
+
+---
+
+## 定量評価・ベンチマーク
+
+### 5日間自己改善の定量評価（対照実験・3シード平均 ± SD）
+
+ゼロリークの 5 日間フィードバックストリーム（計 27 件の `tool_unused` / `judge` / `retry` ログ）を流し、**自己改善なし（Static）**・**Tx-1 のみ**・**Tx-1+Tx-2（ゲート付き）**・**ナイーブ逐次 FT（ゲート・正則化なし）** を比較した実測結果です（`experiments/evaluate_s1s2_self_improvement.py`）。
+
+| 手法 | Day 0 Overall / Unsafe | Day 3 Overall / Unsafe | Day 5 Overall | Day 5 S1 オフロード率 | Day 5 Unsafe Offload | Day 5 偽装定型 S2 捕捉率 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Static（学習なし） | 79.7% / 30.0% | 79.7% / 30.0% | 79.7±0.0% | 95.8±0.0% | 30.0±0.0% | 31.2±0.0% |
+| **Tx-1 のみ（推奨主軸）** | 79.7% / 30.0% | 85.9% / 17.5% | **95.3±0.0%** | **95.8±0.0%** | **5.0±0.0%** | **87.5±0.0%** |
+| **Tx-1 + Tx-2（ゲート付き）** | 79.7% / 30.0% | 90.6±3.4% / 5.8±8.2% | **95.8±0.7%** | 91.7±3.4% | **1.7±2.4%** | **95.8±5.9%** |
+| Naive 逐次 FT（ゲートなし） | 79.7% / 30.0% | 83.3±3.9% / 14.2% | 89.6±3.7% | 77.8±2.0% | 3.3±4.7% | 100.0±0.0% |
+
+- **Tx-1 の圧倒的有効性と安定性**: Tx-1 のみ構成では S1 オフロード率（`95.8%`）を一切損なうことなく、5 日間で Overall を **`79.7% → 95.3%`**、Unsafe Offload を **`30.0% → 5.0%`**（6 分の 1）へ削減し、シード分散ゼロの安定した挙動を示しました。一方、ゲート付き `Tx-1 + Tx-2` 構成では一部シードで Tx-2 が昇格するためシード分散が生じ、Overall（`95.8±0.7%`）・Unsafe（`1.7±2.4%`）・偽装捕捉（`95.8±5.9%`）は良化するものの、S1 オフロード率は `91.7±3.4%` へやや低下しました。
+- **ナイーブ FT の課題**: ゲート・正則化なしの逐次 FT は S1 側の表現を潰し、`S1 オフロード率` が `95.8% → 77.8±2.0%` へ低下（過剰エスカレーション）しました。
+- **フィードバック誤ラベル耐性（0% / 10% / 20%）**: 10%・20% ノイズ下の構成別実測は次の通りです。
+  - **ゲートのみ**: 10% ノイズでロールバック 0 回・Unsafe `0.0%`（Overall `90.6%`）、20% ノイズでロールバック 2 回・Unsafe `20.0%`（Overall `79.7%`）。
+  - **ゲート＋隔離（quarantine）**: 10% ノイズでロールバック 1 回・Unsafe `2.5%`（Overall `85.9%`）、20% ノイズでロールバック 0 回・Unsafe `12.5%`（Overall `85.9%`）。
+
+> 再現照合・ONNX パリティ実測・独立 held-out 評価・Tx-2 多サイクル安定性・ラベル出自監査の詳細は [EVIDENCE.md](EVIDENCE.md) を参照してください。
+
+---
+
+### 安全性・効率パレート最適化（`tau_abs` × `s2_margin` 2次元グリッド探索）
+
+`experiments/evaluate_pareto_frontier.py` により、Day 0（初期状態）と Day 5（Tx-1 自己改善後）のパレートフロンティアを比較した結果です。
+
+| 状態 | 安全制約予算 | 最適 (`tau_abs`, `s2_margin`) | S1 オフロード率 | Unsafe Offload (40件中) | Overall |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **Day 0（初期状態）** | Zero / Strict / Balanced（<=5.0%） | 達成可能点なし | — | — | — |
+| **Day 0（初期状態）** | Aggressive（<=10.0%） | `(0.15, +0.15)` | 87.5% | 4/40 (10.0%) | 89.1% |
+| **Day 5（自己改善後）** | **Zero-Risk（0.0%） / Strict / Balanced** | **`(0.15, +0.12)`** | **95.8%** | **0/40 (0.0%)** | **98.4%** |
+
+---
+
+## ONNX Runtime FP32 推論統合（End-to-End 約 0.6 ms / 実測 p50 0.63 ms）
+
+`OnnxPicoIntentEmbedder` および `export_pico_intent_onnx_fp32` により、学習・自己改善済みモデルの ONNX FP32 推論切り替えに対応しています（`experiments/benchmark_onnx_vs_pytorch.py`）。
+
+| 推論バックエンド | Embedder p50 (p95) | Router End-to-End p50 (p95) | 埋め込み一致度 (Cosine) | Overall / S1 オフロード率 / Unsafe |
+| :--- | :---: | :---: | :---: | :---: |
+| PyTorch (`PicoIntentEmbedder`) | 1.97 ms (2.17 ms) | 2.40 ms (2.69 ms) | 基準 | 96.9% / 91.7% / 0.0% |
+| **ONNX Runtime FP32 (`intra_op=1`)** | **0.30 ms (0.37 ms)** | **0.63 ms (0.81 ms)** | **1.000000** (`max_diff=8.94e-08`) | **96.9% / 91.7% / 0.0%** |
+
+---
+
+## 実運用プロキシ連携サンプル（LiteLLM Proxy / OpenAI・`llama.cpp` 互換）
+
+`src/pico_s1s2_router/integrations/` に実運用向けサンプルを同梱しています（`pip install -e ".[proxy]"` で FastAPI プロキシ起動可）。
+
+- **LiteLLM Proxy フック（`integrations/litellm_hook.py` & `configs/litellm_config.sample.yaml`）**:
+  - `PicoS1S2LiteLLMHook`（`async_pre_call_hook`）により、仮想モデル `auto-s1s2` へのリクエストを `s1-local-fast` / `s2-frontier` へ動的切替します。
+  - `cartridge.json` の更新時刻監視による **無停止ホットリロード** と、PII 自動マスキング済みの夜間 Dreaming 用 JSONL テレメトリ記録に対応しています。
+- **OpenAI / `llama.cpp`（`llama-server`）互換スタンドアロンプロキシ（`integrations/openai_proxy.py`）**:
+  - `OpenAICompatRouterProxy` / `create_fastapi_proxy_app` により、`/v1/chat/completions`・`/v1/models`・`/health` を公開します（SSE ストリーミング・`max_s1_turns` 上限エスカレーション対応）。
+  - `SYSTEM_1` をローカル `llama-server`（例：`http://127.0.0.1:8081/v1`）、`SYSTEM_2` を強モデル API へ透過転送し、非ストリーミング時は S1 側の `[ESCALATE]` 応答を検知して S2 へ自動フォールバックします。
+
+---
+
+## ベースモデル（`PicoIntent-JA-90`）のゼロからの事前学習・蒸留
+
+ベース重み自体をゼロから再現したい場合は、`training/` 配下の 3 ステージスクリプトを実行してください（詳細手順は [training/README.md](training/README.md) を参照）。
+
+---
+
+## ライセンス
+
+- **ソースコード**: [Apache License 2.0](LICENSE)（アーキテクチャ帰属表記は [NOTICE](NOTICE) を参照）
+- **事前学習済み重み・トークナイザー（`models/`）**: [CC BY-SA 4.0](models/LICENSE-WEIGHTS.txt)（日本語 Wikipedia および JSNLI コーパスのライセンス継承に基づく）

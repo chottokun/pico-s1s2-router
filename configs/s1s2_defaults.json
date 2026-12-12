@@ -1,0 +1,31 @@
+{
+  "seed": 42,
+  "model": {
+    "vocab_size": 3072,
+    "projections": 10,
+    "hidden_size": 32,
+    "intermediate_size": 64,
+    "num_attention_heads": 1,
+    "num_hidden_layers": 2,
+    "embedding_size": 1024
+  },
+  "router": {
+    "wb": 0.50,
+    "tau_abs": 0.15,
+    "s2_margin": 0.12,
+    "strip_spaces": true,
+    "max_chars": 600
+  },
+  "dreaming": {
+    "s2_dedup_cosine_threshold": 0.92,
+    "s2_bank_max_cap": 200,
+    "epochs": 45,
+    "lr": 0.003,
+    "tau_infonce": 0.12,
+    "s2_class_weight": 0.85,
+    "self_kd_weight": 0.50,
+    "l2sp_weight": 0.01,
+    "sanitize_pii": true,
+    "enable_noise_quarantine": false
+  }
+}

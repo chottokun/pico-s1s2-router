@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use pico-s1s2-router in your research or engineering work, please cite it as below."
+title: "pico-s1s2-router: Generic Asymmetric System 1 / System 2 Cognitive Router with Safe Nightly Self-Improvement"
+version: "0.2.0"
+date-released: "2026-12-09"
+license: "Apache-2.0"
+authors:
+  - family-names: "pico-s1s2-router"
+    given-names: "Contributors"
+keywords:
+  - "system-1-system-2"
+  - "llm-routing"
+  - "cognitive-router"
+  - "japanese-nlp"
+  - "onnx-runtime"
+  - "continual-learning"

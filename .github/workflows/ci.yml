@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package with dev and onnx dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,onnx]"
+      - name: Run unit and pretraining pipeline tests
+        run: pytest -v
+      - name: Run CLI & Pareto smoke checks (when models/ is present)
+        run: |
+          if [ -f models/pico_intent_ja_90_fp32.onnx ]; then
+            PYTHONPATH=src python3 examples/demo_cli.py --model-dir ./models --backend onnx --query "このメモを3行で要約してください"
+            PYTHONPATH=src python3 examples/demo_cli.py --model-dir ./models --backend onnx --query "🤖🔥⚡"
+            PYTHONPATH=src python3 experiments/evaluate_pareto_frontier.py --model-dir ./models
+          fi

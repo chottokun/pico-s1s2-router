@@ -1,0 +1,19 @@
+pico-s1s2-router
+Copyright 2026 pico-s1s2-router contributors
+
+This product includes software licensed under the Apache License, Version 2.0.
+
+Architectural Attribution:
+- The PicoIntentModel / PicoIntentForMaskedLM architecture in
+  `src/pico_s1s2_router/modeling_pico_intent.py` is inspired by and adapted from
+  the NeuML Atto architecture (Apache License 2.0, https://github.com/neuml/txtai).
+- All Japanese tokenization, Masked Language Modeling pretraining, general
+  distillation, and System 1 / System 2 cognitive routing weights and algorithms
+  were independently trained and implemented for this project.
+
+Pretrained Weight Provenance (`models/`):
+- Tokenizer & MLM pretraining corpus: Japanese Wikipedia (CC BY-SA 4.0)
+- General embedding distillation corpus: JSNLI (CC BY-SA 4.0)
+- Teacher model for general distillation: cl-nagoya/ruri-v3-310m (Apache License 2.0)
+- Pretrained weights under `models/` are distributed under CC BY-SA 4.0
+  (see `models/LICENSE-WEIGHTS.txt`).

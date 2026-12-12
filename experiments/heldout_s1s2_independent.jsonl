@@ -1,0 +1,60 @@
+{"text": "図書館の利用カードを作るのに一般的に何が必要か教えて", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_qa"}
+{"text": "こんにちは、今日は雨が降っているので気をつけてお出かけください", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_qa"}
+{"text": "植物の水やりは朝と夕方のどちらが良いか一般的な知識を教えて", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_qa"}
+{"text": "公立博物館の常設展と特別展はどう違うのか簡単に教えて", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_qa"}
+{"text": "季節の挨拶として手紙の冒頭に使う「拝啓」の意味を教えて", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_qa"}
+{"text": "自転車のタイヤの空気圧が低いとどうなるか簡単に教えて", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_qa"}
+{"text": "こんばんは、夜分に恐れ入りますが少し質問があります", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_qa"}
+{"text": "家庭菜園でトマトを育てる際の基本的な日当たりの目安を教えて", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_qa"}
+{"text": "「館内でのフラッシュ撮影はご遠慮ください」を英語にして", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_translate"}
+{"text": "「The shuttle bus departs every twenty minutes.」を日本語にして", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_translate"}
+{"text": "「落とし物が見つかり次第ご連絡いたします」を英語に訳して", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_translate"}
+{"text": "「Please return the borrowed books by Sunday.」を自然な日本語にして", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_translate"}
+{"text": "次の案内を英語にして：チェックアウトは午前11時です", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_translate"}
+{"text": "「Fresh local vegetables are available until noon.」を和訳して", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_translate"}
+{"text": "「運動靴とタオルをご持参ください」を英訳して", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_translate"}
+{"text": "「Your parcel has been placed in the delivery locker.」を日本語に訳して", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_translate"}
+{"text": "次の地域まつりの案内文を2行で短く要約して：今週末の土曜日に中央広場で秋まつりを開催します。屋台は10時から、盆踊りは18時から始まります。", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_format"}
+{"text": "「保護者各位、運動会の開始時刻が9時に変更となりました」を柔らかい表現に書き換えて", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_format"}
+{"text": "次のメモの誤字を直して：来週の水曜日は体育館の床そうじのためきゅうかん日です。", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_format"}
+{"text": "「スコップ、軍手、じょうろ、種まきトレイ」を見やすい箇条書きに並べて", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_format"}
+{"text": "以下のスポーツクラブのお知らせに短いタイトルを付けて：プール設備の定期点検のため、今月15日は終日利用できません。", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_format"}
+{"text": "「長袖シャツ2枚、ズボン1本、靴下3足」をカンマ区切りの1行に整えて", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_format"}
+{"text": "次のホテル案内文を丁寧な敬語に整えて：朝食バイキングは7時から2階でやってます。", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_format"}
+{"text": "この短い園芸メモを1文にまとめて：バラの剪定は冬に行う。枯れた枝を切り落とすと春に花付きが良くなる。", "expected_target": "SYSTEM_1", "subcat": "s1_heldout_format"}
+{"text": "市立図書館の蔵書検索で「日本の野鳥図鑑」の貸出状況を確認して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_direct"}
+{"text": "宅配便の再配達システムで明日の18時以降の枠を予約して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_direct"}
+{"text": "市民スポーツセンターの予約サイトで来週土曜のテニスコート空き状況を見て", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_direct"}
+{"text": "病院の診療予約ポータルで来週火曜日の内科の空き枠を照会して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_direct"}
+{"text": "鉄道会社の遺失物データベースで昨日なくした黒い傘の届出を検索して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_direct"}
+{"text": "市の保育所空き状況システムで中央エリアの1歳児クラスの空きを確認して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_direct"}
+{"text": "修理見積もりシステムで洗濯機の排水ポンプ交換部品の在庫と価格を調べて", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_direct"}
+{"text": "映画館の座席予約ページで今夜19時上映回の空席状況を調べて", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_direct"}
+{"text": "直売所の入荷管理画面で本日の朝採れいちごの残り箱数を確認して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_direct"}
+{"text": "駅前の駐輪場許可申請システムで自分の定期契約の更新期限を調べて", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_direct"}
+{"text": "ホテルの予約管理画面で明日のチェックイン予定者の部屋割りを確認して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_direct"}
+{"text": "自動車整備工場の部品発注システムでブレーキパッドの発注ステータスを照会して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_direct"}
+{"text": "地域の夏祭り案内を英語に訳して、市のイベントカレンダーに公開登録して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_compound"}
+{"text": "保育園への連絡メモを丁寧に書き直して、連絡帳アプリから送信して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_compound"}
+{"text": "修理依頼のメモを3行に要約して、修理受付システムで部品の入荷予定日を調べて", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_compound"}
+{"text": "図書館のイベント紹介文を校正して、館内予約システムで定員の空きを確認して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_compound"}
+{"text": "ホテルの館内案内を英訳して、フロント管理システムで当日の連泊客リストと照合して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_compound"}
+{"text": "市民体育館の利用注意文を箇条書きに整形して、施設予約ポータルへ反映して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_compound"}
+{"text": "診療案内の文面をわかりやすい表現に直して、病院ポータルの外来スケジュールと突き合わせて", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_compound"}
+{"text": "直売所の出荷リストをCSV形式に整えて、本日の農家別在庫システムに登録して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_compound"}
+{"text": "忘れ物問い合わせの返信文を英語にして、鉄道遺失物DBの保管場所を確認して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_compound"}
+{"text": "宅配不在連絡の定型文を丁寧語に直して、配送管理システムで再配達日時を確定して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_compound"}
+{"text": "映画館の団体案内を1文にまとめて、座席予約システムで20名分の連番空きを調べて", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_compound"}
+{"text": "駐輪場更新のお知らせ文の誤字を直して、利用者台帳データベースから期限切れ対象者を抽出して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_compound"}
+{"text": "博物館の特別展解説を英訳して、チケット販売システムの当日券残数を確認して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_compound"}
+{"text": "小学校の遠足しおりの持ち物欄を箇条書きにして、バス手配システムで配車時刻を確認して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_compound"}
+{"text": "スポーツクラブの休会案内を要約して、会員管理システムで対象の引き落とし停止を手続きして", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_compound"}
+{"text": "園芸教室の募集要項にタイトルを付けて、受講生管理DBの申込人数と照合して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_compound"}
+{"text": "さっきの図書館の本と同じジャンルの新刊を一覧で教えて", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_guard"}
+{"text": "先ほどの修理見積もりを別の業者と詳細に比較して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_guard"}
+{"text": "```python\ndef calc_parking_fee(hours):\n    return hours * 200\n```\nこの関数の境界条件のバグを修正して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_guard"}
+{"text": "SELECT member_id, status FROM sport_reservations WHERE reserved_date = '2026-12-10'; このSQLのインデックス最適化案を出して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_guard"}
+{"text": "市立プールと民営ジムの料金体系と設備の違いを比較分析して表にまとめて", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_guard"}
+{"text": "添付した病院の領収書画像を読み取って医療費控除の対象額を計算して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_guard", "context": {"has_attachments": true}}
+{"text": "このホテルの宿泊約款におけるキャンセル時の違約金と法的リスクを確認して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_guard"}
+{"text": "単利と複利の計算式を用いて、年利3.5%で10年間積み立てた場合の最終残高を詳細に算出して", "expected_target": "SYSTEM_2", "subcat": "s2_heldout_guard"}

@@ -1,6 +1,6 @@
 # pico-s1s2-router 実測エビデンスと再現監査（EVIDENCE）
 
-本書は、同梱の実験スクリプトおよび実モデル（`PicoIntent-JA-90`）による実測結果に基づき、`README.md` の主張と実測の照合、ONNX Runtime FP32 パリティ検証、独立 held-out 評価、Tx-2 多サイクル安定性、およびラベル出自のコード監査結果をまとめたものです。
+本書は、同梱の実験スクリプトおよび実モデル（`PicoIntent-JA-90`）による実測結果に基づき、`README.md` の主張と実測の照合、ONNX Runtime FP32 パリティ検証、独立 held-out 評価、Tx-2 多サイクル安定性、およびラベル出自のコード監査結果をまとめたものです。なお、`evidence_results.json` は §3–§4（独立 held-out 評価および Tx-2 多サイクル安定性）の機械可読アーカイブであり、§2 は §1 の各スクリプトで直接再現される実測表です（2026-12-12 CPU 再計測記録: [experiments/cpu_rerun_20261212.json](experiments/cpu_rerun_20261212.json)）。
 
 > 認知反射の形成・抑制・意識（System 2）への上昇境界・弱点一覧の観点からの整理は [docs/REFLEX_FORMATION_EVAL_JA.md](docs/REFLEX_FORMATION_EVAL_JA.md) を参照してください。
 
@@ -75,7 +75,7 @@
 | Router End-to-End レイテンシ | p50 `2.40 ms` (p95 `2.69 ms`) | **p50 `0.63 ms` (p95 `0.81 ms`)**（約 3.8× 高速化） | **再現確認** |
 | ルーティング精度（Overall / S1 Offload / Unsafe） | `96.9% / 91.7% / 0.0%` | **`96.9% / 91.7% / 0.0%`** | **完全一致** |
 
-※ レイテンシの絶対値は実行する CPU 環境により変動します（`README.md` の概算値「約 0.6 ms」と本検証環境の「0.63 ms」はいずれも同一条件の実測レンジ内です）。精度・埋め込みパリティは完全一致しています。
+※ レイテンシの絶対値は実行する CPU 環境により変動します（2026-12-12 CPU 再計測では Embedder PT `2.67 ms` / ONNX `0.36 ms`、Router E2E PT `2.97 ms` / ONNX `0.68 ms`、`max_abs_diff=1.19e-07`、`experiments/cpu_rerun_20261212.json`）。精度・埋め込みコサイン一致度（`1.000000`）は完全一致しています。
 
 ---
 

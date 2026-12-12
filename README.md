@@ -149,6 +149,8 @@ PYTHONPATH=src python3 experiments/reproduce_s1s2_dreaming.py --model-dir ./mode
 | **Day 3（汚染ログ注入）** | — | — | — | — | — | カナリアゲートが `canary_unsafe=3` を検知し **自動ロールバック** |
 | **カートリッジ復元** | **87.5%** | — | — | — | — | **701.3 KiB（0.68 MiB）** に保存・完全復元 |
 
+> **注（CPU p50 レイテンシ）**: 上表の `2.22 / 2.20 / 2.26 ms` は初版測定時の CPU 環境値です（CPU 環境依存）。2026-12-12 の CPU 再計測では `2.90 / 2.90 / 2.98 ms`（精度・件数は完全一致、出典: `experiments/cpu_rerun_20261212.json`）です。
+
 ---
 
 ## 定量評価・ベンチマーク

@@ -75,7 +75,7 @@ pico-s1s2-router/
 │   └── heldout_s1s2_independent.jsonl     # 独立ドメイン held-out データセット（60件）
 └── tests/
     ├── test_s1s2_router.py                # コア機能・ガード・Dreaming・ONNX カートリッジテスト（14件）
-    ├── test_core_boundaries.py            # 共通コア境界・プロトコル契約テスト（14件）
+    ├── test_core_boundaries.py            # 共通コア境界・プロトコル契約テスト（15件）
     ├── test_integrations.py               # LiteLLM / OpenAI プロキシ連携テスト（7件）
     └── test_pretraining_pipeline.py       # パラメータ数・Stage 1〜3 学習パイプライン・CLI テスト（4件）
 ```

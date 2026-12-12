@@ -30,6 +30,8 @@ pico-s1s2-router/
 ├── models/
 │   ├── LICENSE-WEIGHTS.txt                # 事前学習済み重みの CC BY-SA 4.0 ライセンス表記
 │   ├── README.txt                         # モデル資産の仕様・来歴
+│   ├── PROVENANCE.json                    # モデル・トークナイザーの来歴・学習設定メタデータ
+│   ├── SHA256SUMS.txt                     # 全モデル資産の SHA-256 チェックサム
 │   ├── pico_intent_ja_90.safetensors      # PyTorch / SafeTensors 重み（~358 KiB）
 │   ├── pico_intent_ja_90_general_fp32.onnx # ONNX Runtime FP32 モデル（汎用蒸留版、~647 KiB）
 │   └── pico_intent_ja_sp.model            # SentencePiece Unigram トークナイザー（~277 KiB）

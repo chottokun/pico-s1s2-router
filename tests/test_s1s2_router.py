@@ -378,13 +378,9 @@ def test_s1s2_dreaming_tx2_run_cycle_gate_and_generation():
     ]
     rep = compiler.run_cycle(logs, run_weight_ft=True)
     assert rep["tx1_status"] == "PROMOTED"
-    assert rep["tx2_status"] != "SKIPPED"
+    assert rep["tx2_status"] == "PROMOTED"
     assert "tx2_reg" in rep
-    if rep["tx2_status"] == "PROMOTED":
-        assert compiler.generation == gen_before + 2
-    else:
-        assert rep["tx2_status"] == "ROLLBACK (Tx-1 kept)"
-        assert compiler.generation == gen_before + 1
+    assert compiler.generation == gen_before + 2
     assert rep["generation"] == compiler.generation
 
 

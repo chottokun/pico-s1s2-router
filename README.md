@@ -20,6 +20,7 @@ pico-s1s2-router/
 ├── CITATION.cff                           # 引用メタデータ（CFF 1.2.0）
 ├── README.md                              # 本ドキュメント
 ├── EVIDENCE.md                            # 実測エビデンス・再現監査・独立 held-out 評価
+├── evidence_results.json                  # 独立 held-out / Tx-2 安定性（EVIDENCE §3-4）アーカイブ JSON
 ├── docs/
 │   └── REFLEX_FORMATION_EVAL_JA.md        # 認知反射の形成・抑制・上昇境界・弱点評価
 ├── configs/
@@ -37,6 +38,7 @@ pico-s1s2-router/
 │   ├── pico_intent_ja_90.safetensors      # PyTorch / SafeTensors 重み（~358 KiB）
 │   ├── pico_intent_ja_90_general_fp32.onnx # ONNX Runtime FP32 モデル（汎用蒸留版、~647 KiB）
 │   └── pico_intent_ja_sp.model            # SentencePiece Unigram トークナイザー（~277 KiB）
+├── out_s1s2_cartridge/                    # 保存済み S1/S2 カートリッジ（701.3 KiB）
 ├── src/pico_s1s2_router/
 │   ├── __init__.py                        # 公開 API
 │   ├── configuration_pico_intent.py       # PicoIntentConfig
@@ -49,6 +51,8 @@ pico-s1s2-router/
 │   ├── dreaming.py                        # S1S2DreamingCompiler（Tx-1/Tx-2 + 境界カナリアゲート）
 │   ├── cartridge.py                       # ポータブル S1/S2 カートリッジ保存・復元（PyTorch / ONNX 対応）
 │   ├── eval_utils.py                      # ゼロリーク検証・Safety-First 評価指標
+│   ├── fingerprint.py                     # コア構造・重みフィンガープリント検証
+│   ├── protocols.py                       # 共通コア境界・プロトコル契約定義
 │   └── integrations/
 │       ├── litellm_hook.py                # LiteLLM Proxy フック（ホットリロード & PII マスク済みテレメトリ）
 │       └── openai_proxy.py                # OpenAI / llama.cpp 互換プロキシ（SSE・[ESCALATE] 2段フォールバック）
@@ -66,6 +70,7 @@ pico-s1s2-router/
 │   ├── evaluate_pareto_frontier.py        # 安全性・効率 2次元パレート最適化
 │   ├── benchmark_onnx_vs_pytorch.py       # ONNX FP32 vs PyTorch 速度・パリティ検証
 │   ├── evidence_strengthening.py          # 独立 held-out 評価・Tx-2 多サイクル安定性検証
+│   ├── cpu_rerun_20261212.json            # 2026-12-12 CPU 実測再検証記録
 │   └── heldout_s1s2_independent.jsonl     # 独立ドメイン held-out データセット（60件）
 └── tests/
     ├── test_s1s2_router.py                # コア機能・ガード・Dreaming・ONNX カートリッジテスト（14件）

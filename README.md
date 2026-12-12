@@ -4,9 +4,9 @@
 
 極小日本語埋め込みモデル **`PicoIntent-JA-90`**（90,912 パラメータ / 約 358 KiB、NeuML 社の英語向け `Atto` 構造を参考にしつつ日本語向けに独自構築・汎用蒸留）と文字 N-gram `BM25s-MaxP` による **非対称 2 値判定（マルチプロファイル S1 Mean ＋ Hard-S2 境界抑制バンク MaxP）** に、**プラガブルな決定論的前段ガード** と **分離 2 トランザクション Nightly Dreaming（Tx-1 / Tx-2 ＋ 境界カナリアゲート ＋ PII マスキング）** を統合しています。
 
-LLM クエリオフロード、RAG／MCP ツール振り分け、キャッシュ／小規模モデル前段ゲートなど、「軽量処理（`SYSTEM_1`）へ安全に流せるか、重量処理（`SYSTEM_2`）へ送るべきか」を **ONNX Runtime FP32 CPU で約 0.6 ms（実測 p50 0.63 ms、PyTorch で実測 p50 2.40 ms）** で判定するあらゆる用途にそのまま組み込めます。
+LLM クエリオフロード、RAG／MCP ツール振り分け、キャッシュ／小規模モデル前段ゲートなど、「軽量処理（`SYSTEM_1`）へ安全に流せるか、重量処理（`SYSTEM_2`）へ送るべきか」を **ONNX Runtime FP32 CPU（`batch=1`, `intra_op=1`, CPU 環境依存）で Router E2E 実測 p50 0.68 ms（Embedder p50 0.36 ms、PyTorch E2E p50 2.97 ms；2026-12-12 CPU 再計測）** で判定する実験的実装です。
 
-> **English Summary**: `pico-s1s2-router` is an ultra-lightweight Japanese System 1 / System 2 cognitive router powered by `PicoIntent-JA-90` (90,912 params, ~358 KiB safetensors / ~647 KiB FP32 ONNX) and char n-gram BM25s. It combines deterministic zero-cost pre-routing guards, asymmetric safety-first S1/S2 routing (~0.6 ms CPU end-to-end on ONNX Runtime FP32), decoupled 2-transaction Nightly Dreaming (Tx-1 index/bank update + gated Tx-2 weight FT with boundary canary rollback and PII sanitization), portable <1 MiB cartridges, standalone from-scratch pretraining scripts (`training/`), and drop-in LiteLLM / OpenAI (`llama.cpp`) proxy integrations.
+> **English Summary**: `pico-s1s2-router` is an experimental Japanese System 1 / System 2 cognitive router powered by `PicoIntent-JA-90` (90,912 params, ~358 KiB safetensors / ~647 KiB FP32 ONNX) and char n-gram BM25s. It combines deterministic zero-cost pre-routing guards, asymmetric safety-first S1/S2 routing (~0.68 ms CPU end-to-end on ONNX Runtime FP32, `batch=1`, `intra_op=1`, CPU-environment-dependent), decoupled 2-transaction Nightly Dreaming (Tx-1 index/bank update + gated Tx-2 weight FT with boundary canary rollback and PII sanitization), portable <1 MiB cartridges, standalone from-scratch pretraining scripts (`training/`), and experimental LiteLLM / OpenAI (`llama.cpp`) proxy integration samples (verified against mock upstreams).
 
 ---
 
@@ -87,7 +87,7 @@ pico-s1s2-router/
    - `FeedbackRecord` を受け取り、`DefaultPiiSanitizer` でメール・電話番号・社員/顧客 ID を自動マスキングした上で（`synthesized_variants` にも前段ガードを適用）、`Tx-1`（インデックス／境界バンク更新）と `Tx-2`（`L2-SP(0.01) + SelfKD(0.50)`、`L_margin=0`）を実行します。
    - 汎用回帰ゲートに加えて **境界カナリアゲート（`canary_dataset`）** により、微細なラベル汚染による `unsafe_offload` 悪化を検知して自動ロールバックします。
 4. **ONNX 対応ポータブルカートリッジ**:
-   - `save_s1s2_cartridge(..., export_onnx=True)` と `load_s1s2_cartridge(..., use_onnx=True)` により、学習・自己改善済みルーターを ONNX FP32 バックエンドで即座に本番展開できます。
+   - `save_s1s2_cartridge(..., export_onnx=True)` と `load_s1s2_cartridge(..., use_onnx=True)` により、学習・自己改善済みルーターを ONNX FP32 バックエンドで推論環境へ展開できます（実験的実装；実環境での品質・コスト削減は未計測、詳細は [EVIDENCE.md](EVIDENCE.md) §6 を参照）。
 
 ---
 
@@ -197,9 +197,9 @@ PYTHONPATH=src python3 experiments/reproduce_s1s2_dreaming.py --model-dir ./mode
 
 ---
 
-## 実運用プロキシ連携サンプル（LiteLLM Proxy / OpenAI・`llama.cpp` 互換）
+## プロキシ連携実験サンプル（LiteLLM Proxy / OpenAI・`llama.cpp` 互換）
 
-`src/pico_s1s2_router/integrations/` に実運用向けサンプルを同梱しています（`pip install -e ".[proxy]"` で FastAPI プロキシ起動可）。
+`src/pico_s1s2_router/integrations/` に実験サンプルを同梱しています（`pip install -e ".[proxy]"` で FastAPI プロキシ起動可；単体テストはモックアップストリームで検証済みであり、実 LLM 接続下の品質・`[ESCALATE]` 発動率は未計測）。
 
 - **LiteLLM Proxy フック（`integrations/litellm_hook.py` & `configs/litellm_config.sample.yaml`）**:
   - `PicoS1S2LiteLLMHook`（`async_pre_call_hook`）により、仮想モデル `auto-s1s2` へのリクエストを `s1-local-fast` / `s2-frontier` へ動的切替します。

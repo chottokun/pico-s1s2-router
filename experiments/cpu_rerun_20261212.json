@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-12",
+  "environment": {
+    "description": "Linux x86_64 CPU environment (8 cores, PyTorch 2.15.0+cpu, onnxruntime 1.32.0)",
+    "batch_size": 1,
+    "intra_op_num_threads": 1,
+    "torch_num_threads": "default"
+  },
+  "results": [
+    {
+      "script": "experiments/reproduce_s1s2_dreaming.py",
+      "command": ".venv/bin/python experiments/reproduce_s1s2_dreaming.py --model-dir ./models",
+      "exit_code": 0,
+      "wall_time_sec": 30.1,
+      "key_measured_values": {
+        "day0_overall": "79.7%",
+        "day0_s1_offload": "95.8%",
+        "day0_unsafe_offload": "12/40 (30.0%)",
+        "day0_deceptive_s2": "31.2%",
+        "day1_overall": "85.9%",
+        "day1_unsafe_offload": "8/40 (20.0%)",
+        "day2_overall": "87.5%",
+        "day2_unsafe_offload": "7/40 (17.5%)",
+        "day2_deceptive_s2": "62.5%",
+        "day3_corrupted_tx1": "ROLLBACK (canary_unsafe=3, gen=2)",
+        "cartridge_saved_stdout": "701.3 KB (718,133 B = 701.30 KiB)",
+        "cartridge_restore_overall": "87.5%",
+        "p50_ms": [2.90, 2.90, 2.98]
+      },
+      "documented_values": {
+        "EVIDENCE.md_s2_1": "79.7% / 85.9% / 87.5%, Day 3 ROLLBACK, 701.3 KiB (718,133 B) / 87.5%",
+        "README.md_L145_147_p50_ms": [2.22, 2.20, 2.26]
+      },
+      "match": "latency-environment-dependent",
+      "notes": "All accuracy, count, rollback, and cartridge restore metrics match 100% exactly. Reverted script-overwritten out_s1s2_cartridge/ after run. p50 latencies (2.90-2.98 ms) differ from prior CPU environment (2.22-2.26 ms)."
+    },
+    {
+      "script": "experiments/evaluate_s1s2_self_improvement.py",
+      "command": ".venv/bin/python experiments/evaluate_s1s2_self_improvement.py --mode all --model-dir ./models",
+      "exit_code": 0,
+      "wall_time_sec": 848.9,
+      "key_measured_values": {
+        "static_day5": "Overall 79.7±0.0%, S1 95.8±0.0%, Unsafe 30.0±0.0%, Deceptive 31.2±0.0%",
+        "tx1_only_day5": "Overall 95.3±0.0%, S1 95.8±0.0%, Unsafe 5.0±0.0%, Deceptive 87.5±0.0%",
+        "tx1_tx2_gated_day5": "Overall 95.8±0.7%, S1 91.7±3.4%, Unsafe 1.7±2.4%, Deceptive 95.8±5.9%",
+        "naive_ungated_day5": "Overall 89.6±3.7%, S1 77.8±2.0%, Unsafe 3.3±4.7%, Deceptive 100.0±0.0%",
+        "noise_0pct": "Ungated 96.9% (Unsafe 2.5%), Gated(RB=0) 96.9% (0.0%), Gated+Q(Q=1,RB=0) 95.3% (5.0%)",
+        "noise_10pct": "Ungated 95.3% (Unsafe 2.5%), Gated(RB=0) 90.6% (0.0%), Gated+Q(Q=2,RB=1) 85.9% (2.5%)",
+        "noise_20pct": "Ungated 84.4% (Unsafe 17.5%), Gated(RB=2) 79.7% (20.0%), Gated+Q(Q=5,RB=0) 85.9% (12.5%)"
+      },
+      "documented_values": {
+        "EVIDENCE.md_s2_2_s2_3": "Identical across all 4 modes (3 seeds: 42, 43, 44) and all 3 noise levels"
+      },
+      "match": "exact",
+      "notes": "100% exact match on all 3-seed means/SDs and noise robustness counts."
+    },
+    {
+      "script": "experiments/evaluate_pareto_frontier.py",
+      "command": ".venv/bin/python experiments/evaluate_pareto_frontier.py --model-dir ./models",
+      "exit_code": 0,
+      "wall_time_sec": 10.55,
+      "key_measured_values": {
+        "day0_aggressive": "tau=0.15, margin=+0.15 -> S1_Offload 87.5%, Unsafe 4/40 (10.0%), Overall 89.1%",
+        "day5_all_budgets": "tau=0.15, margin=+0.12 -> S1_Offload 95.8%, Unsafe 0/40 (0.0%), Overall 98.4%"
+      },
+      "documented_values": {
+        "EVIDENCE.md_s2_4_README_L184": "Identical Day 0 and Day 5 Pareto operating points"
+      },
+      "match": "exact",
+      "notes": "100% exact match."
+    },
+    {
+      "script": "experiments/benchmark_onnx_vs_pytorch.py",
+      "command": ".venv/bin/python experiments/benchmark_onnx_vs_pytorch.py --model-dir ./models",
+      "exit_code": 0,
+      "wall_time_sec": 16.01,
+      "key_measured_values": {
+        "embedding_parity_mean_cos": 1.0,
+        "embedding_parity_max_abs_diff": 1.19e-07,
+        "embedder_pytorch_p50_ms": 2.67,
+        "embedder_pytorch_p95_ms": 3.70,
+        "embedder_onnx_p50_ms": 0.36,
+        "embedder_onnx_p95_ms": 0.48,
+        "e2e_pytorch": "Overall 96.9%, S1_Offload 91.7%, Unsafe 0.0%, p50=2.97ms (p95=3.72ms)",
+        "e2e_onnx": "Overall 96.9%, S1_Offload 91.7%, Unsafe 0.0%, p50=0.68ms (p95=0.89ms)"
+      },
+      "documented_values": {
+        "EVIDENCE.md_s2_5": "mean_cos=1.000000, max_abs_diff=2.38e-07; Embedder PT 2.40ms / ONNX 0.63ms; E2E PT 2.57ms / ONNX 0.89ms; 96.9% / 91.7% / 0.0%",
+        "README.md_L7": "ONNX FP32 p50 0.63 ms, PyTorch p50 2.40 ms"
+      },
+      "match": "latency-environment-dependent",
+      "notes": "Accuracy and cosine parity (1.000000) match exactly. max_abs_diff is 1.19e-07 vs documented 2.38e-07 (both within FP32 ~1e-7 rounding under current PyTorch 2.15/ORT 1.32). Latencies reflect current CPU environment (ONNX embedder 0.36 ms / E2E 0.68 ms vs PyTorch 2.67 ms / 2.97 ms)."
+    },
+    {
+      "script": "experiments/evidence_strengthening.py",
+      "command": ".venv/bin/python experiments/evidence_strengthening.py --model-dir ./models --out-json /tmp/pico_evidence_rerun.json",
+      "exit_code": 0,
+      "wall_time_sec": 88.35,
+      "key_measured_values": {
+        "part2_heldout_day0_overall": "68.3%",
+        "part2_heldout_day5_tx1_overall": "83.3% (Unsafe 16.7%, S1 Recall 83.3%)",
+        "part2_heldout_day0_p50_ms": 3.063,
+        "part2_heldout_day5_tx1_p50_ms": 2.957,
+        "part3_tx2_stability": "4/6 early stop, 3/4 rollbacks",
+        "json_wall_time_sec": 82.78
+      },
+      "documented_values": {
+        "evidence_results.json": "Identical on all non-latency fields; archived day0 p50=1.916ms, day5 p50=1.911ms, wall_time_sec=54.24"
+      },
+      "match": "latency-environment-dependent",
+      "notes": "Programmatic diff against evidence_results.json shows 100% exact match on every prediction, accuracy, and Tx-2 stability field; only latency_ms, latency_p50_ms, and wall_time_sec differ by CPU environment."
+    },
+    {
+      "script": "static_checks (models/* & out_s1s2_cartridge/*)",
+      "command": "(cd models && sha256sum -c SHA256SUMS.txt) && stat -c '%n %s' models/* out_s1s2_cartridge/*",
+      "exit_code": 0,
+      "wall_time_sec": 0.1,
+      "key_measured_values": {
+        "sha256_all_ok": true,
+        "cartridge_total_bytes": 718133,
+        "cartridge_kib": 701.30
+      },
+      "documented_values": {
+        "SHA256SUMS.txt": "3/3 match",
+        "README.md_L149": "701.3 KiB（0.68 MiB）"
+      },
+      "match": "exact",
+      "notes": "All 3 model SHA256 checksums and all cartridge file sizes verified."
+    }
+  ]
+}

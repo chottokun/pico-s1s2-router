@@ -3,7 +3,7 @@
 Usage in LiteLLM config.yaml:
     litellm_settings:
       callbacks:
-        - pico_s1s2_router.integrations.litellm_hook.PicoS1S2LiteLLMHook
+        - pico_s1s2_router.integrations.litellm_hook.proxy_handler_instance
 """
 
 from __future__ import annotations
@@ -165,3 +165,34 @@ class PicoS1S2LiteLLMHook(_BaseLogger):
         data["model"] = selected
         self._log_decision(last_text, dec.target, dec.reason, selected, dec.latency_ms)
         return data
+
+
+class _LazyPicoS1S2LiteLLMHook(_BaseLogger):
+    """Lazy CustomLogger instance for LiteLLM callbacks; loads cartridge on first use."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._instance: Optional[PicoS1S2LiteLLMHook] = None
+
+    def _get_instance(self) -> PicoS1S2LiteLLMHook:
+        if self._instance is None:
+            self._instance = PicoS1S2LiteLLMHook()
+        return self._instance
+
+    async def async_pre_call_hook(
+        self,
+        user_api_key_dict: Any,
+        cache: Any,
+        data: Dict[str, Any],
+        call_type: str,
+        **kwargs: Any,
+    ) -> Dict[str, Any]:
+        return await self._get_instance().async_pre_call_hook(
+            user_api_key_dict, cache, data, call_type, **kwargs
+        )
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._get_instance(), name)
+
+
+proxy_handler_instance = _LazyPicoS1S2LiteLLMHook()

@@ -292,3 +292,35 @@ def test_openai_proxy_fastapi_http_routes_and_escalate(monkeypatch):
         assert r_exp.status_code == 200
         assert r_exp.headers["X-Pico-Route-Reason"] == "explicit_model"
         assert calls[-1][1]["model"] == "gpt-4o"
+
+
+def test_litellm_lazy_callback_instance_not_loaded_on_import(monkeypatch):
+    import importlib
+    import inspect
+    import sys
+
+    from pico_s1s2_router.integrations import litellm_hook
+
+    # Reload in an environment where cartridge loading would fail if called eagerly on import
+    monkeypatch.setenv("PICO_CARTRIDGE_DIR", "/nonexistent/cartridge/path")
+    mod = importlib.reload(litellm_hook)
+
+    assert hasattr(mod, "proxy_handler_instance")
+    inst = mod.proxy_handler_instance
+    assert not inspect.isclass(inst)
+    assert isinstance(inst, mod._BaseLogger)
+    assert inst._instance is None
+
+    # Also verify fresh import does not trigger load_s1s2_cartridge
+    called = False
+
+    def _fail_load(*args, **kwargs):
+        nonlocal called
+        called = True
+        raise AssertionError("load_s1s2_cartridge must not be called on module import")
+
+    monkeypatch.setattr("pico_s1s2_router.cartridge.load_s1s2_cartridge", _fail_load)
+    sys.modules.pop("pico_s1s2_router.integrations.litellm_hook", None)
+    reloaded = importlib.import_module("pico_s1s2_router.integrations.litellm_hook")
+    assert called is False
+    assert reloaded.proxy_handler_instance._instance is None

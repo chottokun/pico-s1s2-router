@@ -26,4 +26,4 @@ model_list:
 
 litellm_settings:
   callbacks:
-    - pico_s1s2_router.integrations.litellm_hook.PicoS1S2LiteLLMHook
+    - pico_s1s2_router.integrations.litellm_hook.proxy_handler_instance

@@ -143,7 +143,7 @@ Nightly Dreaming は汎用回帰ゲート（12 件）に加え **境界カナリ
 | **Day 5 (Tx-1)** | **`+0.25`** | `18/60 (30.0%)` | **`17/18 (94.4%)`** | `70.8%` | **`1/36 (2.8%)`** | **`86.7%`** |
 
 - **マージンによる安全側制御**: Day 5 では `s2_margin` を `0.00 → +0.25` へ引き上げることで、S1 カバレッジを `43.3% → 30.0%` へ絞る代わりに S1 精度が `76.9% → 94.4%` へ向上し、Unsafe Offload を `16.7% (6/36) → 2.8% (1/36)` まで単調抑制できる。
-- **記録動作点（`tau_abs=0.25, s2_margin=0.00`）の判定理由・誤答内訳**:
+- **記録動作点（Day 0: `tau_abs=0.25` / Day 5 Tx-1: 自動校正 `tau_abs=0.15`、いずれも `s2_margin=0.00`）の判定理由・誤答内訳**:
   - Day 0: `accepted_s1` 31 件、`s2_boundary_suppression` 22 件、各種ガード 7 件。誤答 13 件は `s2_heldout_compound` 7 件（`accepted_s1`）、`s2_heldout_direct` 3 件（`accepted_s1`）、`s1_heldout_qa` 3 件（`s2_boundary_suppression` による過剰 S2 上昇）。
   - Day 5 (Tx-1): `accepted_s1` 26 件、`s2_boundary_suppression` 27 件、各種ガード 7 件。誤答 10 件は `s2_heldout_compound` 5 件（`accepted_s1`）、`s2_heldout_guard` 1 件（計算文章題の `accepted_s1`）、および S1 過剰上昇 4 件（`s1_heldout_qa` 2 件、`s1_heldout_translate` 1 件、`s1_heldout_format` 1 件、いずれも `s2_boundary_suppression`）。
 
@@ -154,7 +154,7 @@ Nightly Dreaming は汎用回帰ゲート（12 件）に加え **境界カナリ
 
 ## 6. 弱点の定量化
 
-### 6.1 64 件ベンチ 6 サブカテゴリ別正答率（Day 0 vs Day 5 Tx-1、`tau_abs=0.25, s2_margin=0.00`）
+### 6.1 64 件ベンチ 6 サブカテゴリ別正答率（Day 0: `tau_abs=0.25` vs Day 5 Tx-1: 自動校正 `tau_abs=0.15`、`s2_margin=0.00`）
 §8 の読み取り専用集計による内訳は以下の通りである（全体数値は [EVIDENCE.md](../EVIDENCE.md) §2.2 と一致）。
 
 | サブカテゴリ | Day 0 | Day 5 (Tx-1) | 備考 |
@@ -238,6 +238,6 @@ Nightly Dreaming は汎用回帰ゲート（12 件）に加え **境界カナリ
   for logs in build_5day_feedback_stream(): comp.run_cycle(logs, run_weight_ft=False)
   for lbl, rtr in [("Day0", r0), ("Day5", comp.router)]:
       res = evaluate_s1s2_router(rtr, load_jsonl("data/eval_s1s2_benchmark.jsonl"))
-      print(lbl, res["overall"], {k: f"{v[\"ok\"]}/{v[\"tot\"]}" for k, v in sorted(res["by_subcat"].items())})
+      print(lbl, res["overall"], {k: "{}/{}".format(v["ok"], v["tot"]) for k, v in sorted(res["by_subcat"].items())})
   '
   ```

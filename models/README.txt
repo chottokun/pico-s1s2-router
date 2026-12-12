@@ -5,6 +5,6 @@ PicoIntent-JA-90 (90,912 params, 1024-dim, SentencePiece Unigram vocab=3,072)
 - PROVENANCE.json                : Artifact provenance and training metadata
 - SHA256SUMS.txt                 : SHA-256 checksums for integrity verification
 
-Provenance: Independently pretrained on JA Wikipedia (60k) & distilled from
+Provenance: Independently pretrained on JA Wikipedia (60k sentences, MLM) & distilled from
 cl-nagoya/ruri-v3-310m on JSNLI, inspired by NeuML's English Atto architecture.
 Bundled directly in ./models/ (CC BY-SA 4.0; see ./models/LICENSE-WEIGHTS.txt).

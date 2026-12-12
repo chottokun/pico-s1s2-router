@@ -12,7 +12,7 @@ pip install -e ".[pretrain]"
 
 | ステージ | スクリプト | 入力データ | 出力成果物 | 概要 |
 | :--- | :--- | :--- | :--- | :--- |
-| **Stage 1** | `train_tokenizer.py` | 日本語 Wikipedia 40,000 記事 | `pico_intent_ja_sp.model` | SentencePiece Unigram（`vocab_size=3,072`、`character_coverage=0.98`） |
+| **Stage 1** | `train_tokenizer.py` | 日本語 Wikipedia 40,000 記事（既定値；同梱バイナリ生成時の `max_articles` 40k/60k は [models/PROVENANCE.json](../models/PROVENANCE.json) 参照） | `pico_intent_ja_sp.model` | SentencePiece Unigram（`vocab_size=3,072`、`character_coverage=0.98`） |
 | **Stage 2** | `pretrain_mlm.py` | 日本語 Wikipedia 60,000 文 | `pico_intent_ja_90_mlm_base.safetensors` | `PicoIntentForMaskedLM`（127,146 パラメータ）のゼロからの MLM 事前学習 |
 | **Stage 3** | `distill_general.py` | JSNLI + 教師モデル (`cl-nagoya/ruri-v3-310m`) | `pico_intent_ja_90.safetensors` | コサイン蒸留＋バッチ内対照学習による汎用 1024 次元埋め込みモデル化 |
 | **Stage 4** | `experiments/reproduce_s1s2_dreaming.py` | 上記成果物を `./models/` へ配置 | S1/S2 カートリッジ（~701 KiB） | Nightly Dreaming（Tx-1/Tx-2 ＋ 境界カナリアゲート）によるドメイン自己改善 |

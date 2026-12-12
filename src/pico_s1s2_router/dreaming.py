@@ -11,6 +11,7 @@ import torch.nn.functional as F
 from .embedder import PicoIntentEmbedder, ResidualBottleneckAdapter
 from .eval_utils import evaluate_s1s2_router
 from .guards import DefaultPiiSanitizer
+from .protocols import TextEmbedder
 from .router import System1System2Router
 
 
@@ -44,7 +45,7 @@ class FeedbackRecord:
 
 
 def compress_s2_boundary_bank(
-    embedder: PicoIntentEmbedder,
+    embedder: TextEmbedder,
     existing_s2: List[str],
     new_s2: List[str],
     sim_threshold: float = 0.92,
@@ -52,11 +53,7 @@ def compress_s2_boundary_bank(
 ) -> Tuple[List[str], int, int]:
     """Deduplicate redundant Hard-S2 boundary examples by cosine similarity."""
     bank = list(existing_s2)
-    emb_dim = (
-        embedder.model.base.config.embedding_size
-        if isinstance(embedder.model, ResidualBottleneckAdapter)
-        else embedder.model.config.embedding_size
-    )
+    emb_dim = getattr(embedder, "embedding_size", 1024)
     vecs = embedder.encode_numpy(bank) if bank else np.zeros((0, emb_dim), dtype=np.float32)
     added = deduped = 0
     for txt in new_s2:
@@ -76,7 +73,7 @@ def compress_s2_boundary_bank(
 
 
 def auto_calibrate_tau_abs(
-    embedder: PicoIntentEmbedder,
+    embedder: TextEmbedder,
     s1_profiles: List[dict],
     s2_boundary_examples: List[str],
     val_dataset: List[dict],

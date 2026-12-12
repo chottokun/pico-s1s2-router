@@ -10,6 +10,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from .embedder import PicoIntentEmbedder, ResidualBottleneckAdapter
+from .fingerprint import compute_model_fingerprint, resolve_tokenizer_digest, sha256_file
 
 
 class OnnxPicoIntentEmbedder:
@@ -22,11 +23,22 @@ class OnnxPicoIntentEmbedder:
         maxlen: int = 128,
         strip_spaces: bool = True,
         intra_op_threads: int = 1,
+        *,
+        sp_model_path: Optional[str | Path] = None,
+        variant: Optional[str] = None,
+        weights_sha256: Optional[str] = None,
+        tokenizer_sha256: Optional[str] = None,
     ):
         self.onnx_path = Path(onnx_path)
         self.sp = sp_processor
         self.maxlen = maxlen
         self.strip_spaces = strip_spaces
+        self._sp_model_path = Path(sp_model_path) if sp_model_path is not None else None
+        self._variant = variant
+        self._weights_sha256 = weights_sha256
+        self._tokenizer_sha256 = tokenizer_sha256
+        self._cached_weights_sha256: Optional[str] = None
+        self._cached_tokenizer_digest: Optional[tuple[str, str]] = None
 
         opts = ort.SessionOptions()
         opts.intra_op_num_threads = intra_op_threads
@@ -42,6 +54,35 @@ class OnnxPicoIntentEmbedder:
         out_shape = self.session.get_outputs()[0].shape
         self.embedding_size = int(out_shape[-1]) if isinstance(out_shape[-1], int) else 1024
 
+    @property
+    def model_fingerprint(self) -> str:
+        variant = self._variant if self._variant is not None else "onnx_fp32"
+        if self._weights_sha256 is not None:
+            weights_digest = self._weights_sha256
+        else:
+            if self._cached_weights_sha256 is None:
+                self._cached_weights_sha256 = sha256_file(self.onnx_path)
+            weights_digest = self._cached_weights_sha256
+
+        if self._cached_tokenizer_digest is None:
+            self._cached_tokenizer_digest = resolve_tokenizer_digest(
+                sp_processor=self.sp,
+                sp_model_path=self._sp_model_path,
+                tokenizer_sha256=self._tokenizer_sha256,
+            )
+        tokenizer_digest, tokenizer_source = self._cached_tokenizer_digest
+
+        return compute_model_fingerprint(
+            weights_digest=weights_digest,
+            tokenizer_digest=tokenizer_digest,
+            variant=variant,
+            embedding_size=self.embedding_size,
+            strip_spaces=self.strip_spaces,
+            maxlen=self.maxlen,
+            weights_source="file_sha256",
+            tokenizer_source=tokenizer_source,
+        )
+
     @classmethod
     def from_pretrained(
         cls,
@@ -50,6 +91,10 @@ class OnnxPicoIntentEmbedder:
         maxlen: int = 128,
         strip_spaces: bool = True,
         intra_op_threads: int = 1,
+        *,
+        variant: Optional[str] = None,
+        weights_sha256: Optional[str] = None,
+        tokenizer_sha256: Optional[str] = None,
     ) -> "OnnxPicoIntentEmbedder":
         sp = spm.SentencePieceProcessor(model_file=str(sp_model_path))
         return cls(
@@ -58,28 +103,32 @@ class OnnxPicoIntentEmbedder:
             maxlen=maxlen,
             strip_spaces=strip_spaces,
             intra_op_threads=intra_op_threads,
+            sp_model_path=sp_model_path,
+            variant=variant,
+            weights_sha256=weights_sha256,
+            tokenizer_sha256=tokenizer_sha256,
         )
+
+    def encode_one(self, text: str) -> np.ndarray:
+        """Encode a single text into an L2-normalized float32 1D vector of shape (embedding_size,)."""
+        if self.strip_spaces:
+            text = re.sub(r"\s+", "", text)
+        enc = self.sp.encode(text)[: self.maxlen] or [self.sp.eos_id()]
+        ids = np.array([enc], dtype=np.int64)
+        feed = {self.input_names[0]: ids}
+        if len(self.input_names) > 1:
+            feed[self.input_names[1]] = np.ones_like(ids, dtype=np.int64)
+        out = self.session.run([self.output_name], feed)[0][0]
+        out = np.asarray(out, dtype=np.float32)
+        out = out / (np.linalg.norm(out) + 1e-12)
+        return np.ascontiguousarray(out, dtype=np.float32)
 
     def encode_numpy(self, texts: Iterable[str]) -> np.ndarray:
         """Unpadded single-sentence ONNX Runtime FP32 encoding [N, D]."""
         text_list = list(texts)
         if not text_list:
             return np.zeros((0, self.embedding_size), dtype=np.float32)
-
-        vecs = []
-        for t in text_list:
-            if self.strip_spaces:
-                t = re.sub(r"\s+", "", t)
-            enc = self.sp.encode(t)[: self.maxlen] or [self.sp.eos_id()]
-            ids = np.array([enc], dtype=np.int64)
-            feed = {self.input_names[0]: ids}
-            if len(self.input_names) > 1:
-                feed[self.input_names[1]] = np.ones_like(ids, dtype=np.int64)
-            out = self.session.run([self.output_name], feed)[0][0]
-            out = out.astype(np.float32)
-            out /= np.linalg.norm(out) + 1e-12
-            vecs.append(out)
-        return np.vstack(vecs)
+        return np.vstack([self.encode_one(t) for t in text_list])
 
 
 class _OnnxExportWrapper(nn.Module):

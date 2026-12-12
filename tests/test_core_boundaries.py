@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import re
+import typing
 from pathlib import Path
 from typing import Any, Dict, Iterable, Optional
 
@@ -465,6 +466,78 @@ def test_model_fingerprint_no_disk_io_path(monkeypatch: pytest.MonkeyPatch, tmp_
             tokenizer_sha256=t_hex,
         )
         assert ort_emb.model_fingerprint.startswith("fp1:")
+
+
+def test_text_embedder_isinstance_no_disk_io_even_via_hasattr(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    def _fail_sha256_file(*args, **kwargs):
+        raise AssertionError("sha256_file must not be called during isinstance(emb, TextEmbedder)")
+
+    monkeypatch.setattr(fingerprint_mod, "sha256_file", _fail_sha256_file)
+    monkeypatch.setattr(embedder_mod, "sha256_file", _fail_sha256_file)
+    monkeypatch.setattr(onnx_embedder_mod, "sha256_file", _fail_sha256_file)
+
+    proto_members = getattr(typing, "get_protocol_members", lambda cls: cls.__protocol_attrs__)(TextEmbedder)
+    assert "model_fingerprint" not in proto_members
+
+    def _assert_no_io_protocol_check(emb: Any) -> None:
+        assert isinstance(emb, TextEmbedder)
+        # Simulate Python 3.10/3.11 @runtime_checkable isinstance() which uses hasattr()
+        for attr in proto_members:
+            assert hasattr(emb, attr)
+
+    # 1. PyTorch PicoIntentEmbedder with weights_path + sp_model_path (no precomputed hashes, CWD-independent)
+    cfg = _make_tiny_config(64)
+    weights_file = tmp_path / "lazy.safetensors"
+    save_file(PicoIntentModel(cfg).state_dict(), str(weights_file))
+    sp_dummy = tmp_path / "dummy.sp"
+    sp_dummy.write_bytes(b"dummy-sp-bytes")
+
+    pt_lazy = PicoIntentEmbedder(
+        model=PicoIntentModel(cfg),
+        sp_processor=_DummySP(),
+        maxlen=64,
+        strip_spaces=True,
+        weights_path=weights_file,
+        sp_model_path=sp_dummy,
+    )
+    assert pt_lazy._cached_file_weights_sha256 is None
+    assert pt_lazy._cached_tokenizer_digest is None
+    _assert_no_io_protocol_check(pt_lazy)
+    assert pt_lazy._cached_file_weights_sha256 is None
+    assert pt_lazy._cached_tokenizer_digest is None
+
+    # 2. PyTorch PicoIntentEmbedder.from_pretrained (CWD-independent)
+    repo_sp = Path(__file__).resolve().parents[1] / "models" / "pico_intent_ja_sp.model"
+    if repo_sp.exists():
+        pt_pretrained = PicoIntentEmbedder.from_pretrained(
+            sp_model_path=repo_sp,
+            weights_path=weights_file,
+            config_dict=cfg.to_dict(),
+            maxlen=64,
+            strip_spaces=True,
+        )
+        assert pt_pretrained._cached_file_weights_sha256 is None
+        assert pt_pretrained._cached_tokenizer_digest is None
+        _assert_no_io_protocol_check(pt_pretrained)
+        assert pt_pretrained._cached_file_weights_sha256 is None
+        assert pt_pretrained._cached_tokenizer_digest is None
+
+    # 3. ONNX OnnxPicoIntentEmbedder without weights_sha256 or tokenizer_sha256
+    if pytest.importorskip("onnxruntime", reason="onnxruntime required") and pytest.importorskip("onnx", reason="onnx required"):
+        onnx_path = tmp_path / "lazy.onnx"
+        export_pico_intent_onnx_fp32(pt_lazy, onnx_path)
+        ort_lazy = OnnxPicoIntentEmbedder(
+            onnx_path=onnx_path,
+            sp_processor=_DummySP(),
+            maxlen=64,
+            strip_spaces=True,
+            sp_model_path=sp_dummy,
+        )
+        assert ort_lazy._cached_weights_sha256 is None
+        assert ort_lazy._cached_tokenizer_digest is None
+        _assert_no_io_protocol_check(ort_lazy)
+        assert ort_lazy._cached_weights_sha256 is None
+        assert ort_lazy._cached_tokenizer_digest is None
 
 
 def test_model_fingerprint_file_path_independence_and_missing_file(tmp_path: Path):

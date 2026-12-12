@@ -2,11 +2,11 @@
 
 **汎用 System 1 / System 2 切り分け認知ルーター（Generic Asymmetric S1/S2 Router）** の Python パッケージです。
 
-極小日本語埋め込みモデル **`PicoIntent-JA-90`**（90,912 パラメータ / 約 366 KB、NeuML 社の英語向け `Atto` 構造を参考にしつつ日本語向けに独自構築・汎用蒸留）と文字 N-gram `BM25s-MaxP` による **非対称 2 値判定（マルチプロファイル S1 Mean ＋ Hard-S2 境界抑制バンク MaxP）** に、**プラガブルな決定論的前段ガード** と **分離 2 トランザクション Nightly Dreaming（Tx-1 / Tx-2 ＋ 境界カナリアゲート ＋ PII マスキング）** を統合しています。
+極小日本語埋め込みモデル **`PicoIntent-JA-90`**（90,912 パラメータ / 約 358 KiB、NeuML 社の英語向け `Atto` 構造を参考にしつつ日本語向けに独自構築・汎用蒸留）と文字 N-gram `BM25s-MaxP` による **非対称 2 値判定（マルチプロファイル S1 Mean ＋ Hard-S2 境界抑制バンク MaxP）** に、**プラガブルな決定論的前段ガード** と **分離 2 トランザクション Nightly Dreaming（Tx-1 / Tx-2 ＋ 境界カナリアゲート ＋ PII マスキング）** を統合しています。
 
 LLM クエリオフロード、RAG／MCP ツール振り分け、キャッシュ／小規模モデル前段ゲートなど、「軽量処理（`SYSTEM_1`）へ安全に流せるか、重量処理（`SYSTEM_2`）へ送るべきか」を **ONNX Runtime FP32 CPU で約 0.6 ms（実測 p50 0.63 ms、PyTorch で実測 p50 2.40 ms）** で判定するあらゆる用途にそのまま組み込めます。
 
-> **English Summary**: `pico-s1s2-router` is an ultra-lightweight Japanese System 1 / System 2 cognitive router powered by `PicoIntent-JA-90` (90,912 params, ~366 KB safetensors / ~662 KB FP32 ONNX) and char n-gram BM25s. It combines deterministic zero-cost pre-routing guards, asymmetric safety-first S1/S2 routing (~0.6 ms CPU end-to-end on ONNX Runtime FP32), decoupled 2-transaction Nightly Dreaming (Tx-1 index/bank update + gated Tx-2 weight FT with boundary canary rollback and PII sanitization), portable <1 MB cartridges, standalone from-scratch pretraining scripts (`training/`), and drop-in LiteLLM / OpenAI (`llama.cpp`) proxy integrations.
+> **English Summary**: `pico-s1s2-router` is an ultra-lightweight Japanese System 1 / System 2 cognitive router powered by `PicoIntent-JA-90` (90,912 params, ~358 KiB safetensors / ~647 KiB FP32 ONNX) and char n-gram BM25s. It combines deterministic zero-cost pre-routing guards, asymmetric safety-first S1/S2 routing (~0.6 ms CPU end-to-end on ONNX Runtime FP32), decoupled 2-transaction Nightly Dreaming (Tx-1 index/bank update + gated Tx-2 weight FT with boundary canary rollback and PII sanitization), portable <1 MiB cartridges, standalone from-scratch pretraining scripts (`training/`), and drop-in LiteLLM / OpenAI (`llama.cpp`) proxy integrations.
 
 ---
 
@@ -30,9 +30,9 @@ pico-s1s2-router/
 ├── models/
 │   ├── LICENSE-WEIGHTS.txt                # 事前学習済み重みの CC BY-SA 4.0 ライセンス表記
 │   ├── README.txt                         # モデル資産の仕様・来歴
-│   ├── pico_intent_ja_90.safetensors      # PyTorch / SafeTensors 重み（~366 KB）
-│   ├── pico_intent_ja_90_fp32.onnx        # ONNX Runtime FP32 モデル（~662 KB）
-│   └── pico_intent_ja_sp.model            # SentencePiece Unigram トークナイザー（~283 KB）
+│   ├── pico_intent_ja_90.safetensors      # PyTorch / SafeTensors 重み（~358 KiB）
+│   ├── pico_intent_ja_90_fp32.onnx        # ONNX Runtime FP32 モデル（~647 KiB）
+│   └── pico_intent_ja_sp.model            # SentencePiece Unigram トークナイザー（~277 KiB）
 ├── src/pico_s1s2_router/
 │   ├── __init__.py                        # 公開 API
 │   ├── configuration_pico_intent.py       # PicoIntentConfig
@@ -142,7 +142,7 @@ PYTHONPATH=src python3 experiments/reproduce_s1s2_dreaming.py --model-dir ./mode
 | **Day 1（Tx-1 昇格）** | 85.9% | 95.8% | 8/40 (20.0%) | 56.2% | 2.20 ms | 自動回収ログ（`s1+5, s2+7`）反映 |
 | **Day 2（Tx-1 昇格 / Tx-2 保護）** | **87.5%** | **95.8%** | **7/40 (17.5%)** | **62.5%** | **2.26 ms** | 過学習傾向の Tx-2 をゲートが自動ロールバックし Tx-1 保持 |
 | **Day 3（汚染ログ注入）** | — | — | — | — | — | カナリアゲートが `canary_unsafe=3` を検知し **自動ロールバック** |
-| **カートリッジ復元** | **87.5%** | — | — | — | — | **701.3 KB（0.68 MB）** に保存・完全復元 |
+| **カートリッジ復元** | **87.5%** | — | — | — | — | **701.3 KiB（0.68 MiB）** に保存・完全復元 |
 
 ---
 

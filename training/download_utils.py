@@ -7,7 +7,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-DEFAULT_USER_AGENT = "pico-intent-router-pretrain/0.3.2"
+DEFAULT_USER_AGENT = "pico-s1s2-router/0.2.0"
 
 
 def download_with_retry(

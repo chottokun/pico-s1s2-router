@@ -107,7 +107,7 @@ def main() -> None:
         if not pq_path.exists():
             print(f"[tokenizer] Downloading {args.wiki_url} -> {pq_path}")
             download_with_retry(args.wiki_url, pq_path)
-        print(f"[tokenizer] Parquet size: {pq_path.stat().st_size // 1_000_000} MB")
+        print(f"[tokenizer] Parquet size: {pq_path.stat().st_size // (1024 * 1024)} MiB")
         sentences = extract_sentences_from_wikipedia(pq_path, max_articles=args.max_articles)
 
     random.shuffle(sentences)
@@ -137,7 +137,7 @@ def main() -> None:
     model_path = Path(f"{prefix_path}.model")
     sp = spm.SentencePieceProcessor(model_file=str(model_path))
     print(
-        f"[tokenizer] Saved {model_path} ({model_path.stat().st_size / 1024:.1f} KB) | "
+        f"[tokenizer] Saved {model_path} ({model_path.stat().st_size / 1024:.1f} KiB) | "
         f"vocab={sp.get_piece_size()} | pad_id={sp.pad_id()} | mask_id={sp.piece_to_id('[MASK]')} | "
         f"sha256={sha256_file(model_path)}"
     )

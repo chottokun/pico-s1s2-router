@@ -20,6 +20,8 @@ pico-s1s2-router/
 ├── CITATION.cff                           # 引用メタデータ（CFF 1.2.0）
 ├── README.md                              # 本ドキュメント
 ├── EVIDENCE.md                            # 実測エビデンス・再現監査・独立 held-out 評価
+├── docs/
+│   └── REFLEX_FORMATION_EVAL_JA.md        # 認知反射の形成・抑制・上昇境界・弱点評価
 ├── configs/
 │   ├── s1s2_defaults.json                 # 推奨ハイパーパラメータ
 │   └── litellm_config.sample.yaml         # LiteLLM Proxy 設定サンプル
@@ -167,7 +169,7 @@ PYTHONPATH=src python3 experiments/reproduce_s1s2_dreaming.py --model-dir ./mode
   - **ゲートのみ**: 10% ノイズでロールバック 0 回・Unsafe `0.0%`（Overall `90.6%`）、20% ノイズでロールバック 2 回・Unsafe `20.0%`（Overall `79.7%`）。
   - **ゲート＋隔離（quarantine）**: 10% ノイズでロールバック 1 回・Unsafe `2.5%`（Overall `85.9%`）、20% ノイズでロールバック 0 回・Unsafe `12.5%`（Overall `85.9%`）。
 
-> 再現照合・ONNX パリティ実測・独立 held-out 評価・Tx-2 多サイクル安定性・ラベル出自監査の詳細は [EVIDENCE.md](EVIDENCE.md) を参照してください。
+> 再現照合・ONNX パリティ実測・独立 held-out 評価・Tx-2 多サイクル安定性・ラベル出自監査の詳細は [EVIDENCE.md](EVIDENCE.md) を、認知反射の形成・抑制・上昇境界・弱点の整理は [docs/REFLEX_FORMATION_EVAL_JA.md](docs/REFLEX_FORMATION_EVAL_JA.md) を参照してください。
 
 ---
 

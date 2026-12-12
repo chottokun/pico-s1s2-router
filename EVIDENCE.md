@@ -2,6 +2,8 @@
 
 本書は、同梱の実験スクリプトおよび実モデル（`PicoIntent-JA-90`）による実測結果に基づき、`README.md` の主張と実測の照合、ONNX Runtime FP32 パリティ検証、独立 held-out 評価、Tx-2 多サイクル安定性、およびラベル出自のコード監査結果をまとめたものです。
 
+> 認知反射の形成・抑制・意識（System 2）への上昇境界・弱点一覧の観点からの整理は [docs/REFLEX_FORMATION_EVAL_JA.md](docs/REFLEX_FORMATION_EVAL_JA.md) を参照してください。
+
 ---
 
 ## 1. 目的と方法

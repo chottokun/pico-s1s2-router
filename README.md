@@ -99,6 +99,8 @@ pico-s1s2-router/
 
 ## クイックスタート・テスト
 
+Python 3.12 以上が必要です。
+
 ```bash
 pip install -e ".[dev,onnx]"
 PYTHONPATH=src pytest -v

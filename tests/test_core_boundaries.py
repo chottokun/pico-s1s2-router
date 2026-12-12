@@ -481,7 +481,7 @@ def test_text_embedder_isinstance_no_disk_io_even_via_hasattr(monkeypatch: pytes
 
     def _assert_no_io_protocol_check(emb: Any) -> None:
         assert isinstance(emb, TextEmbedder)
-        # Simulate Python 3.10/3.11 @runtime_checkable isinstance() which uses hasattr()
+        # Simulate hasattr()-based runtime protocol member presence checks
         for attr in proto_members:
             assert hasattr(emb, attr)
 

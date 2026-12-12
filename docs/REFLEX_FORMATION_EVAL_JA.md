@@ -10,7 +10,7 @@
 `pico-s1s2-router` における認知反射とは、LLM プロキシ・RAG・MCP 等の前段で入力クエリを受け取り、**「軽量処理（`SYSTEM_1`）へ安全にオフロードできるか、熟考・外部参照（`SYSTEM_2`）へ送るべきか」を非対称 2 値選別する前意識的ゲート**である（[README.md](../README.md) 冒頭・設計上の特徴）。
 
 - **非対称な誤りコスト**: `SYSTEM_1` への誤送出（`Unsafe Offload`：外部検索・複雑推論・ツール実行が必要なクエリを軽量モデルへ流す誤り）のコストが、`SYSTEM_2` への過剰送出（`Over-Escalation`：定型クエリを安全側に逃がす誤り）より圧倒的に高い。
-- **対象外（非統合）**: 本リポジトリは汎用 `SYSTEM_1` / `SYSTEM_2` 2 値認知選別を目的とする継続開発メインライン（v0.2.0）であり、Physical AI 向けマルチクラス・ツール直接分離を目的とする凍結スナップショット `atto-router-pilot` とは**別目的の独立プロジェクトであり統合しない**。
+- **対象外（非統合）**: 本リポジトリは汎用 `SYSTEM_1` / `SYSTEM_2` 2 値認知選別を目的とする継続開発メインライン（v0.2.0）であり、Physical AI 向けマルチクラス・ツール直接分離を目的とする凍結スナップショット `pico-intent-router` とは**別目的の独立プロジェクトであり統合しない**。
 
 ### 1.2 共通基盤の来歴に関する注記
 ベース埋め込みモデル `PicoIntent-JA-90`（90,912 パラメータ、SentencePiece Unigram `vocab=3,072`、日本語 Wikipedia MLM + `cl-nagoya/ruri-v3-310m` 汎用蒸留）および 2 レーン（意味埋め込み＋文字 2–3gram `BM25s`）・Nightly Dreaming 設計思想は、[NOTICE](../NOTICE) および [models/PROVENANCE.json](../models/PROVENANCE.json) に記載された共通の来歴に基づく。本リポジトリではこの共通基盤を「認知反射（2 値選別）」に特化して運用・評価している。

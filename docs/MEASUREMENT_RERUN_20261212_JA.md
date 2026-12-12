@@ -60,5 +60,5 @@
 | :--- | :--- | :--- |
 | **実 LLM 接続下のプロキシ品質・コスト・`[ESCALATE]` 率** | サンドボックスに外部 API / 実 `llama-server` 接続なし | モックアップストリームに対する `test_integrations.py`（7 件）のみ検証済み |
 | **ARM64 エッジ実機（Raspberry Pi / Jetson）遅延** | x86_64 CPU 環境のみでの計測 | 実機上での `benchmark_onnx_vs_pytorch.py` 計測が必要 |
-| **Stage 1–3 事前学習のゼロからの再実行** | Wikipedia / JSNLI 外部取得と GPU 学習が必要。**既知の問題**: `training/distill_general.py:46` の JSNLI parquet URL は 2026-12-12 時点で HTTP 400 を返し、Stage 3 はそのままでは実行不可（同一 URL を用いる `atto-router-pilot` の Colab 再実行で確認）。また教師エンコード `batch_size=256` は T4 で OOM（L4 クラス必須） | `models/SHA256SUMS.txt` 一致・`PROVENANCE.json` で来歴・`max_articles` 未確定性を明記。回避策（JSNLI 1.1 zip → parquet キャッシュ、L4 使用）は `training/README.md`「既知の問題」に記載 |
+| **Stage 1–3 事前学習のゼロからの再実行** | Wikipedia / JSNLI 外部取得と GPU 学習が必要。**既知の問題**: `training/distill_general.py:46` の JSNLI parquet URL は 2026-12-12 時点で HTTP 400 を返し、Stage 3 はそのままでは実行不可（同一 URL を用いる `pico-intent-router` の Colab 再実行で確認）。また教師エンコード `batch_size=256` は T4 で OOM（L4 クラス必須） | `models/SHA256SUMS.txt` 一致・`PROVENANCE.json` で来歴・`max_articles` 未確定性を明記。回避策（JSNLI 1.1 zip → parquet キャッシュ、L4 使用）は `training/README.md`「既知の問題」に記載 |
 | **実運用ログ（非合成）での長期 Dreaming** | 現行評価・held-out はすべて合成データセット | 実環境ログ収集後の再評価が必要（`REFLEX_FORMATION_EVAL_JA.md` §7） |

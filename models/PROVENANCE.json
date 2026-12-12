@@ -14,8 +14,8 @@
   },
   "license": "CC-BY-SA-4.0",
   "cross_repo_notes": {
-    "safetensors_and_tokenizer": "pico_intent_ja_90.safetensors and pico_intent_ja_sp.model are byte-identical to atto-router-pilot/models/.",
-    "general_onnx_difference": "pico_intent_ja_90_general_fp32.onnx in pico-s1s2-router (662,414 bytes, sha256 9b6d6572...) is a separate ONNX export binary from atto-router-pilot's pico_intent_ja_90_general_fp32.onnx (692,689 bytes, sha256 d6baad27...), though both represent the same general-distilled model."
+    "safetensors_and_tokenizer": "pico_intent_ja_90.safetensors and pico_intent_ja_sp.model are byte-identical to pico-intent-router/models/.",
+    "general_onnx_difference": "pico_intent_ja_90_general_fp32.onnx in pico-s1s2-router (662,414 bytes, sha256 9b6d6572...) is a separate ONNX export binary from pico-intent-router's pico_intent_ja_90_general_fp32.onnx (692,689 bytes, sha256 d6baad27...), though both represent the same general-distilled model."
   },
   "artifacts": [
     {
@@ -99,7 +99,7 @@
       },
       "provenance_certainty": {
         "documented_in_repo": "training/README.md notes export via export_pico_intent_onnx_fp32 in src/pico_s1s2_router/onnx_embedder.py.",
-        "unconfirmed_actual_run_params": "Exact PyTorch/ONNX exporter version and opset used when the bundled binary was originally exported are not recorded; differs in binary size/hash from atto-router-pilot's general ONNX export."
+        "unconfirmed_actual_run_params": "Exact PyTorch/ONNX exporter version and opset used when the bundled binary was originally exported are not recorded; differs in binary size/hash from pico-intent-router's general ONNX export."
       }
     }
   ]

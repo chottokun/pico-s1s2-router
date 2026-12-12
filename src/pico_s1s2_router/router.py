@@ -1,14 +1,14 @@
 import time
 import unicodedata
 from dataclasses import dataclass
-from typing import Any, Dict, List, Literal, Optional, Sequence
+from typing import Any, List, Literal, Mapping, Optional, Sequence
 
 import bm25s
 import numpy as np
 
-from .embedder import PicoIntentEmbedder
 from .guards import GuardRule
 from .lexical import char_ngrams
+from .protocols import TextEmbedder
 
 RouteTarget = Literal["SYSTEM_1", "SYSTEM_2"]
 
@@ -36,7 +36,7 @@ class System1System2Router:
 
     def __init__(
         self,
-        embedder: PicoIntentEmbedder,
+        embedder: TextEmbedder,
         s1_profiles: List[dict],
         s2_boundary_examples: List[str],
         guards: Optional[Sequence[GuardRule]] = None,
@@ -89,8 +89,73 @@ class System1System2Router:
         self.bm25 = bm25s.BM25(method="lucene")
         self.bm25.index(lex_docs, show_progress=False)
 
-    def route(self, text: str, context: Optional[Dict[str, Any]] = None) -> RouteDecision:
+    def _encode_query(self, text: str) -> np.ndarray:
+        if hasattr(self.embedder, "encode_one"):
+            return self.embedder.encode_one(text)
+        return self.embedder.encode_numpy([text])[0]
+
+    def _validate_q_vec(self, q_vec: np.ndarray) -> np.ndarray:
+        arr = np.asarray(q_vec, dtype=np.float32)
+        expected_dim = int(self.C_mean.shape[1])
+        if arr.ndim != 1:
+            raise ValueError(f"q_vec must be 1D of shape ({expected_dim},), got shape {arr.shape}")
+        if arr.shape[0] != expected_dim:
+            raise ValueError(f"q_vec dimension mismatch: expected {expected_dim}, got {arr.shape[0]}")
+        if not np.all(np.isfinite(arr)):
+            raise ValueError("q_vec must contain only finite values (no NaN or Inf)")
+        norm = float(np.linalg.norm(arr))
+        if norm <= 1e-12:
+            raise ValueError("q_vec must have non-zero L2 norm")
+        if abs(norm - 1.0) > 1e-3:
+            raise ValueError(f"q_vec must be L2-normalized (got norm={norm:.6f}); use embedder.encode_one()")
+        return arr
+
+    def _validate_ngrams(self, ngrams: Sequence[str]) -> List[str]:
+        if isinstance(ngrams, (str, bytes)):
+            raise TypeError("ngrams must be a sequence of strings, not str/bytes")
+        toks = list(ngrams)
+        if not all(isinstance(t, str) for t in toks):
+            raise TypeError("all elements of ngrams must be str")
+        return toks
+
+    def route(
+        self,
+        text: str,
+        context: Optional[Mapping[str, Any]] = None,
+    ) -> RouteDecision:
         """Route a query into SYSTEM_1 or SYSTEM_2 with deterministic guards and safety gate."""
+        return self._route_core(text=text, q_vec=None, ngrams=None, context=context)
+
+    def route_with_features(
+        self,
+        text: str,
+        q_vec: np.ndarray,
+        ngrams: Optional[Sequence[str]] = None,
+        context: Optional[Mapping[str, Any]] = None,
+    ) -> RouteDecision:
+        """Route using a precomputed L2-normalized query embedding (zero embedder calls).
+
+        Equivalent to `route(text, context)` when `q_vec = embedder.encode_one(text)`
+        and `ngrams` is `None` or `char_ngrams(text)`.
+        """
+        if q_vec is None:
+            raise ValueError("q_vec is required for route_with_features(); use route() to encode internally.")
+        validated_q = self._validate_q_vec(q_vec)
+        validated_ngrams = self._validate_ngrams(ngrams) if ngrams is not None else None
+        return self._route_core(
+            text=text,
+            q_vec=validated_q,
+            ngrams=validated_ngrams,
+            context=context,
+        )
+
+    def _route_core(
+        self,
+        text: str,
+        q_vec: Optional[np.ndarray],
+        ngrams: Optional[List[str]],
+        context: Optional[Mapping[str, Any]],
+    ) -> RouteDecision:
         t0 = time.perf_counter()
 
         # 0. Empty or non-lexical input fallback (safety-first -> SYSTEM_2)
@@ -119,7 +184,7 @@ class System1System2Router:
             )
 
         # 2. Lexical BM25s MaxP lane (S1 profiles vs S2 boundary bank)
-        toks = char_ngrams(text)
+        toks = char_ngrams(text) if ngrams is None else ngrams
         if not toks:
             return RouteDecision(
                 target="SYSTEM_2",
@@ -143,9 +208,9 @@ class System1System2Router:
         b_s2_norm = b_s2 / b_max
 
         # 3. Dense PicoIntent-JA-90 lane (S1 Mean prototypes vs S2 MaxP bank)
-        q_vec = self.embedder.encode_numpy([text])[0]
-        d_s1 = self.C_mean @ q_vec
-        d_s2 = float((self.s2_vecs @ q_vec).max()) if len(self.s2_vecs) > 0 else 0.0
+        vec = self._encode_query(text) if q_vec is None else q_vec
+        d_s1 = self.C_mean @ vec
+        d_s2 = float((self.s2_vecs @ vec).max()) if len(self.s2_vecs) > 0 else 0.0
 
         # 4. Hybrid fusion & Asymmetric Safety Gate
         comb_s1 = self.wb * b_s1_norm + (1.0 - self.wb) * d_s1

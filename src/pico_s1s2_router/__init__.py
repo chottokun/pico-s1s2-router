@@ -10,10 +10,16 @@ from .dreaming import (
 )
 from .embedder import PicoIntentEmbedder, ResidualBottleneckAdapter
 from .eval_utils import assert_zero_leakage, evaluate_s1s2_router, load_jsonl
+from .fingerprint import (
+    FINGERPRINT_VERSION,
+    compute_model_fingerprint,
+    compute_model_fingerprint_from_files,
+)
 from .guards import (
     CodeOrMathGuard,
     ContextPredicateGuard,
     DefaultPiiSanitizer,
+    GuardContext,
     GuardResult,
     GuardRule,
     MaxCharLengthGuard,
@@ -30,6 +36,7 @@ try:
 except ImportError:
     OnnxPicoIntentEmbedder = None  # type: ignore
     export_pico_intent_onnx_fp32 = None  # type: ignore
+from .protocols import TextEmbedder
 from .router import RouteDecision, RouteTarget, System1System2Router
 
 __all__ = [
@@ -41,6 +48,11 @@ __all__ = [
     "OnnxPicoIntentEmbedder",
     "export_pico_intent_onnx_fp32",
     "ResidualBottleneckAdapter",
+    "TextEmbedder",
+    "FINGERPRINT_VERSION",
+    "compute_model_fingerprint",
+    "compute_model_fingerprint_from_files",
+    "GuardContext",
     "GuardResult",
     "GuardRule",
     "MaxCharLengthGuard",

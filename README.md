@@ -2,11 +2,13 @@
 
 **汎用 System 1 / System 2 切り分け認知ルーター（Generic Asymmetric S1/S2 Router）** の Python パッケージです。
 
+> **位置づけ**: 本リポジトリは実験的で勉強のための試作であり、従来のさまざまな検討や先行する手法を参考に構築して、その特徴と評価を記録したものです。実運用向けの完成品を主張するものではありません。
+
 極小日本語埋め込みモデル **`PicoIntent-JA-90`**（90,912 パラメータ / 約 358 KiB、NeuML 社の英語向け `Atto` 構造を参考にしつつ日本語向けに独自構築・汎用蒸留）と文字 N-gram `BM25s-MaxP` による **非対称 2 値判定（マルチプロファイル S1 Mean ＋ Hard-S2 境界抑制バンク MaxP）** に、**プラガブルな決定論的前段ガード** と **分離 2 トランザクション Nightly Dreaming（Tx-1 / Tx-2 ＋ 境界カナリアゲート ＋ PII マスキング）** を統合しています。
 
 LLM クエリオフロード、RAG／MCP ツール振り分け、キャッシュ／小規模モデル前段ゲートなど、「軽量処理（`SYSTEM_1`）へ安全に流せるか、重量処理（`SYSTEM_2`）へ送るべきか」を **ONNX Runtime FP32 CPU（`batch=1`, `intra_op=1`, CPU 環境依存）で Router E2E 実測 p50 0.68 ms（Embedder p50 0.36 ms、PyTorch E2E p50 2.97 ms；2026-12-12 CPU 再計測）** で判定する実験的実装です。
 
-> **English Summary**: `pico-s1s2-router` is an experimental Japanese System 1 / System 2 cognitive router powered by `PicoIntent-JA-90` (90,912 params, ~358 KiB safetensors / ~647 KiB FP32 ONNX) and char n-gram BM25s. It combines deterministic zero-cost pre-routing guards, asymmetric safety-first S1/S2 routing (~0.68 ms CPU end-to-end on ONNX Runtime FP32, `batch=1`, `intra_op=1`, CPU-environment-dependent), decoupled 2-transaction Nightly Dreaming (Tx-1 index/bank update + gated Tx-2 weight FT with boundary canary rollback and PII sanitization), portable <1 MiB cartridges, standalone from-scratch pretraining scripts (`training/`), and experimental LiteLLM / OpenAI (`llama.cpp`) proxy integration samples (verified against mock upstreams).
+> **English Summary**: `pico-s1s2-router` is an experimental, study-oriented prototype, built with reference to various prior studies and existing approaches, recording the characteristics and evaluation of a Japanese System 1 / System 2 cognitive router powered by `PicoIntent-JA-90` (90,912 params, ~358 KiB safetensors / ~647 KiB FP32 ONNX) and char n-gram BM25s. It combines deterministic zero-cost pre-routing guards, asymmetric safety-first S1/S2 routing (~0.68 ms CPU end-to-end on ONNX Runtime FP32, `batch=1`, `intra_op=1`, CPU-environment-dependent), decoupled 2-transaction Nightly Dreaming (Tx-1 index/bank update + gated Tx-2 weight FT with boundary canary rollback and PII sanitization), portable <1 MiB cartridges, standalone from-scratch pretraining scripts (`training/`), and experimental LiteLLM / OpenAI (`llama.cpp`) proxy integration samples (verified against mock upstreams).
 
 ---
 
@@ -18,7 +20,7 @@ LLM クエリオフロード、RAG／MCP ツール振り分け、キャッシュ
 
 このルーターの役割は、文章を生成したり開かれた世界の意味を深く理解したりすることではありません。入力を「軽量処理（`SYSTEM_1`）へ流してよい定型クエリ」か「重量処理（`SYSTEM_2`）へ送るべき高リスク・複雑クエリ」かの **2 値へ識別すること** です。
 
-生成や汎用意味表現に比べ、狭い候補集合（ここでは複数プロファイルの `SYSTEM_1` vs `SYSTEM_2`）の識別が要求する表現解像度ははるかに低く済みます。そのため、**90,912 パラメータ**（SafeTensors 約 `358 KiB`、SentencePiece Unigram 語彙 `3,072`）の極小モデル **`PicoIntent-JA-90`** でも実用的な境界を引く土台になります。なお同モデルは NeuML 社の `Atto` 構造を参考にしつつ、日本語 Wikipedia MLM と `ruri-v3-310m` 汎用蒸留でゼロから独自学習した重みであり、NeuML 公式重みではありません（出典: `models/PROVENANCE.json`）。
+生成や汎用意味表現に比べ、狭い候補集合（ここでは複数プロファイルの `SYSTEM_1` vs `SYSTEM_2`）の識別が要求する表現解像度ははるかに低く済みます。そのため、**90,912 パラメータ**（SafeTensors 約 `358 KiB`、SentencePiece Unigram 語彙 `3,072`）の極小モデル **`PicoIntent-JA-90`** でも境界を引く土台になります。なお同モデルは NeuML 社の `Atto` 構造を参考にしつつ、日本語 Wikipedia MLM と `ruri-v3-310m` 汎用蒸留でゼロから独自学習した重みであり、NeuML 公式重みではありません（出典: `models/PROVENANCE.json`）。
 
 #### 2 レーンの分業（埋め込み＋文字 2–3gram `BM25s-MaxP`）
 
